@@ -9,18 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as PayloadRouteImport } from './routes/_payload'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PayloadAdminSplatRouteImport } from './routes/_payload/admin/$'
 
+const PayloadRoute = PayloadRouteImport.update({
+  id: '/_payload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PayloadAdminSplatRoute = PayloadAdminSplatRouteImport.update({
-  id: '/_payload/admin/$',
+  id: '/admin/$',
   path: '/admin/$',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PayloadRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -34,6 +39,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_payload': typeof PayloadRouteWithChildren
   '/_payload/admin/$': typeof PayloadAdminSplatRoute
 }
 export interface FileRouteTypes {
@@ -41,16 +47,23 @@ export interface FileRouteTypes {
   fullPaths: '/' | '/admin/$'
   fileRoutesByTo: FileRoutesByTo
   to: '/' | '/admin/$'
-  id: '__root__' | '/' | '/_payload/admin/$'
+  id: '__root__' | '/' | '/_payload' | '/_payload/admin/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  PayloadAdminSplatRoute: typeof PayloadAdminSplatRoute
+  PayloadRoute: typeof PayloadRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_payload': {
+      id: '/_payload'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof PayloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -63,14 +76,25 @@ declare module '@tanstack/react-router' {
       path: '/admin/$'
       fullPath: '/admin/$'
       preLoaderRoute: typeof PayloadAdminSplatRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof PayloadRoute
     }
   }
 }
 
+interface PayloadRouteChildren {
+  PayloadAdminSplatRoute: typeof PayloadAdminSplatRoute
+}
+
+const PayloadRouteChildren: PayloadRouteChildren = {
+  PayloadAdminSplatRoute: PayloadAdminSplatRoute,
+}
+
+const PayloadRouteWithChildren =
+  PayloadRoute._addFileChildren(PayloadRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  PayloadAdminSplatRoute: PayloadAdminSplatRoute,
+  PayloadRoute: PayloadRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

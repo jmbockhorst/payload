@@ -10,6 +10,11 @@ const config = defineConfig({
       '~@payloadcms/ui/scss': path.resolve(__dirname, 'packages/ui/src/scss/styles.scss'),
     },
   },
+  build: {
+    rollupOptions: {
+      external: ['sharp'],
+    },
+  },
   plugins: [
     // this is the plugin that enables path aliases
     viteTsConfigPaths({

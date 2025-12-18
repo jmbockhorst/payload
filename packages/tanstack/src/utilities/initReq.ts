@@ -61,7 +61,8 @@ export const initReq = async function ({
   key: string
   overrides?: Parameters<typeof createLocalReq>[0]
 }): Promise<Result> {
-  const headers = await getRequestHeaders()
+  // const headers = await getRequestHeaders()
+  const headers = getRequestHeaders()
   const cookies = parseCookies(headers)
 
   const partialResult = await partialReqCache.get(async () => {

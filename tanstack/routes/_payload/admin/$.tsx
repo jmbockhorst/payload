@@ -4,9 +4,10 @@ import { createFileRoute, useParams } from '@tanstack/react-router'
 // import type { Metadata } from 'next'
 
 import config from '@payload-config'
-// import { RootPage } from '@payloadcms/tanstack/views'
+import { RootPage } from '@payloadcms/tanstack/client'
+import { RootPageLoader } from '@payloadcms/tanstack/views'
 
-import { importMap } from './importMap.js'
+// import { importMap } from './importMap.js'
 import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 
 // type Args = {
@@ -26,15 +27,13 @@ import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 
 // export default Page
 
-const rootPageLoader = createServerFn({ method: 'GET' })
+export const rootPageLoader = createServerFn({ method: 'GET' })
   .inputValidator((data: { params: { _splat?: string | undefined } }) => data)
-  .handler(async ({ data }) => {
-    const conf = await config
-    // importMap
-    return 'json'
+  .handler(async ({ data: { params } }) => {
+    return RootPageLoader({ config, params, searchParams: {} })
   })
 
 export const Route = createFileRoute('/_payload/admin/$')({
+  component: RootPage,
   loader: async ({ params }) => await rootPageLoader({ data: { params } }),
-  component: () => <div>{JSON.stringify(Route.useLoaderData())}</div>,
 })

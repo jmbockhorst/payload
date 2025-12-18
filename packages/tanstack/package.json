@@ -139,12 +139,13 @@
     "esbuild": "0.25.5",
     "esbuild-sass-plugin": "3.3.1",
     "payload": "workspace:*",
+    "server-only": "^0.0.1",
     "swc-plugin-transform-remove-imports": "8.3.0"
   },
   "peerDependencies": {
+    "@tanstack/react-start": "1.141.7",
     "graphql": "^16.8.1",
     "next": "^15.4.10",
-    "@tanstack/react-start": "1.141.7",
     "payload": "workspace:*"
   },
   "engines": {
