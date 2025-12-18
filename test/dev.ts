@@ -1,6 +1,7 @@
 import nextEnvImport from '@next/env'
 import chalk from 'chalk'
 import { createServer } from 'http'
+import { createServer as createViteServer } from 'vite'
 import minimist from 'minimist'
 import nextImport from 'next'
 import fs from 'node:fs'
@@ -108,32 +109,45 @@ const availablePort = await findOpenPort(port)
 // @ts-expect-error - PORT is a string from somewhere
 process.env.PORT = availablePort
 
-// @ts-expect-error the same as in test/helpers/initPayloadE2E.ts
-const app = nextImport({
-  dev: true,
-  hostname: 'localhost',
-  port: availablePort,
-  dir: rootDir,
-  turbo: enableTurbo,
-  turbopack: enableTurbo,
-})
-
-const handle = app.getRequestHandler()
-
-let resolveServer: () => void
-
-const serverPromise = new Promise<void>((res) => (resolveServer = res))
-
-void app.prepare().then(() => {
-  createServer(async (req, res) => {
-    const parsedUrl = parse(req.url || '', true)
-    await handle(req, res, parsedUrl)
-  }).listen(availablePort, () => {
-    resolveServer()
+if (args.tanstack) {
+  const server = await createViteServer({
+    root: process.cwd(),
+    server: {
+      host: 'localhost',
+      port: 3000,
+    },
   })
-})
 
-await serverPromise
+  await server.listen()
+} else {
+  // @ts-expect-error the same as in test/helpers/initPayloadE2E.ts
+  const app = nextImport({
+    dev: true,
+    hostname: 'localhost',
+    port: availablePort,
+    dir: rootDir,
+    turbo: enableTurbo,
+    turbopack: enableTurbo,
+  })
+
+  const handle = app.getRequestHandler()
+
+  let resolveServer: () => void
+
+  const serverPromise = new Promise<void>((res) => (resolveServer = res))
+
+  void app.prepare().then(() => {
+    createServer(async (req, res) => {
+      const parsedUrl = parse(req.url || '', true)
+      await handle(req, res, parsedUrl)
+    }).listen(availablePort, () => {
+      resolveServer()
+    })
+  })
+
+  await serverPromise
+}
+
 process.env.PAYLOAD_DROP_DATABASE = process.env.PAYLOAD_DROP_DATABASE === 'false' ? 'false' : 'true'
 
 // fetch the admin url to force a render

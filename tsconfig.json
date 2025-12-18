@@ -40,6 +40,9 @@
       "path": "./packages/next"
     },
     {
+      "path": "./packages/tanstack"
+    },
+    {
       "path": "./packages/payload"
     },
     {
@@ -89,6 +92,9 @@
     },
     {
       "path": "./packages/sdk"
+    },
+    {
+      "path": "./tsconfig.ts.json"
     }
   ],
   "include": [
