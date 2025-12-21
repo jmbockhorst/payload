@@ -64,6 +64,243 @@ export const renderFilters = (
     new Map() as Map<string, React.ReactNode>,
   )
 
+export const getTableData = ({
+  clientCollectionConfig,
+  clientConfig,
+  collectionConfig,
+  collections,
+  columns,
+  customCellProps,
+  data,
+  enableRowSelections,
+  fieldPermissions,
+  groupByFieldPath,
+  groupByValue,
+  heading,
+  i18n,
+  key = 'table',
+  orderableFieldName,
+  payload,
+  query,
+  renderRowTypes,
+  req,
+  tableAppearance,
+  useAsTitle,
+  viewType,
+}: {
+  clientCollectionConfig?: ClientCollectionConfig
+  clientConfig?: ClientConfig
+  collectionConfig?: SanitizedCollectionConfig
+  collections?: string[]
+  columns: ColumnPreference[]
+  customCellProps?: Record<string, unknown>
+  data?: PaginatedDocs | undefined
+  drawerSlug?: string
+  enableRowSelections: boolean
+  fieldPermissions?: SanitizedFieldsPermissions
+  groupByFieldPath?: string
+  groupByValue?: string
+  heading?: string
+  i18n: I18nClient
+  key?: string
+  orderableFieldName: string
+  payload: Payload
+  query?: ListQuery
+  renderRowTypes?: boolean
+  req?: PayloadRequest
+  tableAppearance?: 'condensed' | 'default'
+  useAsTitle: CollectionConfig['admin']['useAsTitle']
+  viewType?: ViewTypes
+}) => {
+  // Ensure that columns passed as args comply with the field config, i.e. `hidden`, `disableListColumn`, etc.
+
+  let columnState: Column[]
+  let clientFields: ClientField[] = clientCollectionConfig?.fields || []
+  let serverFields: Field[] = collectionConfig?.fields || []
+  const isPolymorphic = collections
+
+  const isGroupingBy = Boolean(collectionConfig?.admin?.groupBy && query?.groupBy)
+
+  if (isPolymorphic) {
+    clientFields = []
+    serverFields = []
+
+    for (const collection of collections) {
+      const clientCollectionConfig = clientConfig.collections.find(
+        (each) => each.slug === collection,
+      )
+
+      for (const field of filterFieldsWithPermissions({
+        fieldPermissions,
+        fields: clientCollectionConfig.fields,
+      })) {
+        if (fieldAffectsData(field)) {
+          if (clientFields.some((each) => fieldAffectsData(each) && each.name === field.name)) {
+            continue
+          }
+        }
+
+        clientFields.push(field)
+      }
+
+      const serverCollectionConfig = payload.collections[collection].config
+
+      for (const field of filterFieldsWithPermissions<Field>({
+        fieldPermissions,
+        fields: serverCollectionConfig.fields,
+      })) {
+        if (fieldAffectsData(field)) {
+          if (serverFields.some((each) => fieldAffectsData(each) && each.name === field.name)) {
+            continue
+          }
+        }
+
+        serverFields.push(field)
+      }
+    }
+  }
+
+  const sharedArgs: Pick<
+    BuildColumnStateArgs,
+    | 'clientFields'
+    | 'columns'
+    | 'customCellProps'
+    | 'enableRowSelections'
+    | 'fieldPermissions'
+    | 'i18n'
+    | 'payload'
+    | 'req'
+    | 'serverFields'
+    | 'useAsTitle'
+    | 'viewType'
+  > = {
+    clientFields,
+    columns,
+    enableRowSelections,
+    fieldPermissions,
+    i18n,
+    // sortColumnProps,
+    customCellProps,
+    payload,
+    req,
+    serverFields,
+    useAsTitle,
+    viewType,
+  }
+
+  if (isPolymorphic) {
+    columnState = buildColumnState({
+      ...sharedArgs,
+      collectionSlug: undefined,
+      dataType: 'polymorphic',
+      docs: data?.docs || [],
+    })
+  } else {
+    columnState = buildColumnState({
+      ...sharedArgs,
+      collectionSlug: clientCollectionConfig.slug,
+      dataType: 'monomorphic',
+      docs: data?.docs || [],
+    })
+  }
+
+  const columnsToUse = [...columnState]
+
+  if (renderRowTypes) {
+    columnsToUse.unshift({
+      accessor: 'collection',
+      active: true,
+      field: {
+        admin: {
+          disabled: true,
+        },
+        hidden: true,
+      },
+      Heading: i18n.t('version:type'),
+      renderedCells: (data?.docs || []).map((doc, i) => (
+        <Pill key={i} size="small">
+          {getTranslation(
+            collections
+              ? payload.collections[doc.relationTo].config.labels.singular
+              : clientCollectionConfig.labels.singular,
+            i18n,
+          )}
+        </Pill>
+      )),
+    } as Column)
+  }
+
+  if (enableRowSelections) {
+    columnsToUse.unshift({
+      accessor: '_select',
+      active: true,
+      field: {
+        admin: {
+          disabled: true,
+        },
+        hidden: true,
+      },
+      Heading: <SelectAll />,
+      renderedCells: (data?.docs || []).map((_, i) => (
+        <SelectRow key={i} rowData={data?.docs[i]} />
+      )),
+    } as Column)
+  }
+
+  if (isGroupingBy) {
+    return {
+      columnState,
+      table: {
+        collection: clientCollectionConfig,
+        // columns: columnsToUse,
+        data,
+        groupByFieldPath,
+        groupByValue,
+        grouped: true,
+        heading,
+        key,
+        tableAppearance,
+      },
+    }
+  }
+
+  if (!orderableFieldName) {
+    return {
+      columnState,
+      table: {
+        // columns: columnsToUse,
+        data: data?.docs || [],
+        key,
+        tableAppearance,
+      },
+    }
+  }
+
+  columnsToUse.unshift({
+    accessor: '_dragHandle',
+    active: true,
+    field: {
+      admin: {
+        disabled: true,
+      },
+      hidden: true,
+    },
+    Heading: <SortHeader />,
+    renderedCells: (data?.docs || []).map((_, i) => <SortRow key={i} />),
+  } as Column)
+
+  return {
+    columnState,
+    table: {
+      appearance: tableAppearance,
+      collection: clientCollectionConfig,
+      // columns: columnsToUse,
+      data: data?.docs || [],
+      ordered: true,
+    },
+  }
+}
+
 export const renderTable = ({
   clientCollectionConfig,
   clientConfig,

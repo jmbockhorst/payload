@@ -24,6 +24,7 @@ import { useLoaderData } from '@tanstack/react-router'
 import { DefaultTemplate } from '../../templates/Default/index.js'
 import { MinimalTemplate } from '../../templates/Minimal/index.js'
 import { DashboardView } from '../Dashboard/index.js'
+import { DocumentView } from '../Document/index.js'
 import { ListView } from '../List/index.js'
 import { type RootPageLoader } from './index.server.js'
 
@@ -58,6 +59,7 @@ export const RootPage = () => {
   const views = {
     collectionList: ListView,
     dashboard: DashboardView,
+    document: DocumentView,
   }
 
   if (!views[viewKey]) {

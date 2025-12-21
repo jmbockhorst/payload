@@ -3,6 +3,7 @@
 import type { ListViewClientProps } from 'payload'
 
 import { getTranslation } from '@payloadcms/translations'
+import { Table } from '@payloadcms/ui'
 import { formatAdminURL, formatFilesize } from 'payload/shared'
 import React, { Fragment, useEffect } from 'react'
 
@@ -27,8 +28,8 @@ import { SelectionProvider } from '../../providers/Selection/index.js'
 import { TableColumnsProvider } from '../../providers/TableColumns/index.js'
 import { useTranslation } from '../../providers/Translation/index.js'
 import { useWindowInfo } from '../../providers/WindowInfo/index.js'
-import { ListSelection } from '../../views/List/ListSelection/index.js'
 import './index.scss'
+import { ListSelection } from '../../views/List/ListSelection/index.js'
 import { CollectionListHeader } from './ListHeader/index.js'
 
 const baseClass = 'collection-list'
@@ -55,11 +56,9 @@ export function DefaultListView(props: ListViewClientProps) {
     queryPresetPermissions,
     renderedFilters,
     resolvedFilterOptions,
-    Table: InitialTable,
+    table,
     viewType,
   } = props
-
-  const [Table] = useControllableState(InitialTable)
 
   const { allowCreate, createNewDrawerSlug, isInDrawer, onBulkSelect } = useListDrawerContext()
 
@@ -210,7 +209,9 @@ export function DefaultListView(props: ListViewClientProps) {
               {BeforeListTable}
               {docs?.length > 0 && (
                 <div className={`${baseClass}__tables`}>
-                  <RelationshipProvider>{Table}</RelationshipProvider>
+                  <RelationshipProvider>
+                    <Table {...table} />
+                  </RelationshipProvider>
                 </div>
               )}
               {docs?.length === 0 && (

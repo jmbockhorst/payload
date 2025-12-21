@@ -80,38 +80,37 @@ export const RootProvider: React.FC<Props> = ({
       <RouteTransitionProvider>
         {/* <RouteCache cachingEnabled={process.env.NEXT_PUBLIC_ENABLE_ROUTER_CACHE_REFRESH === 'true'}> */}
         <ConfigProvider config={config}>
-          {/* <ClientFunctionProvider>
-              <TranslationProvider
-                dateFNSKey={dateFNSKey}
-                fallbackLang={fallbackLang}
-                language={languageCode}
-                languageOptions={languageOptions}
-                // switchLanguageServerAction={switchLanguageServerAction}
-                switchLanguageServerAction={() => Promise.resolve()}
-                translations={translations}
-              > */}
-          <WindowInfoProvider
-            breakpoints={{
-              l: '(max-width: 1440px)',
-              m: '(max-width: 1024px)',
-              s: '(max-width: 768px)',
-              xs: '(max-width: 400px)',
-            }}
+          {/* <ClientFunctionProvider> */}
+          <TranslationProvider
+            dateFNSKey={dateFNSKey}
+            fallbackLang={fallbackLang}
+            language={languageCode}
+            languageOptions={languageOptions}
+            // switchLanguageServerAction={switchLanguageServerAction}
+            switchLanguageServerAction={() => Promise.resolve()}
+            translations={translations}
           >
-            {/* <ScrollInfoProvider> */}
-            {/* <SearchParamsProvider>
+            <WindowInfoProvider
+              breakpoints={{
+                l: '(max-width: 1440px)',
+                m: '(max-width: 1024px)',
+                s: '(max-width: 768px)',
+                xs: '(max-width: 400px)',
+              }}
+            >
+              {/* <ScrollInfoProvider> */}
+              {/* <SearchParamsProvider>
                       <ModalProvider classPrefix="payload" transTime={0} zIndex="var(--z-modal)">
                         <CloseModalOnRouteChange />
                        */}
-            <AuthProvider permissions={permissions} user={user}>
-              {' '}
-              {/*
+              <AuthProvider permissions={permissions} user={user}>
+                {/*
                           <PreferencesProvider>
                             <ThemeProvider theme={theme}>
                               <ParamsProvider>
                                 <LocaleProvider locale={locale}> */}
-              <StepNavProvider>
-                {/* <LoadingOverlayProvider>
+                <StepNavProvider>
+                  {/* <LoadingOverlayProvider>
                                       <DocumentEventsProvider>
                                         <NavProvider initialIsOpen={isNavOpen}>
                                           <UploadHandlersProvider>
@@ -120,28 +119,28 @@ export const RootProvider: React.FC<Props> = ({
                                               id={dndContextID}
                                             > */}
 
-                {children}
-                {/* </DndContext>
+                  {children}
+                  {/* </DndContext>
                                           </UploadHandlersProvider>
                                         </NavProvider>
                                       </DocumentEventsProvider>
                                     </LoadingOverlayProvider> */}
-              </StepNavProvider>
-              {/* </LocaleProvider>
+                </StepNavProvider>
+                {/* </LocaleProvider>
                               </ParamsProvider>
                             </ThemeProvider>
                           </PreferencesProvider>
                           <ModalContainer />
                           <StayLoggedInModal />
                         */}{' '}
-            </AuthProvider>{' '}
-            {/*
+              </AuthProvider>{' '}
+              {/*
                       </ModalProvider>
                     </SearchParamsProvider> */}
-            {/* </ScrollInfoProvider> */}
-          </WindowInfoProvider>
-          {/* </TranslationProvider>
-            </ClientFunctionProvider> */}
+              {/* </ScrollInfoProvider> */}
+            </WindowInfoProvider>
+          </TranslationProvider>
+          {/* </ClientFunctionProvider> */}
         </ConfigProvider>
         {/* </RouteCache> */}
       </RouteTransitionProvider>

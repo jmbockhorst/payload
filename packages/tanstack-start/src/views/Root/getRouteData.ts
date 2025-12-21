@@ -24,6 +24,7 @@ import { CreateFirstUserView } from '../CreateFirstUser/index.js'
 import { DashboardView } from '../Dashboard/index.js'
 import { DashboardViewLoader } from '../Dashboard/index.server.js'
 import { DocumentView } from '../Document/index.js'
+import { DocumentViewLoader } from '../Document/index.server.js'
 import { forgotPasswordBaseClass, ForgotPasswordView } from '../ForgotPassword/index.js'
 import { ListView } from '../List/index.js'
 import { ListViewLoader } from '../List/index.server.js'
@@ -315,6 +316,7 @@ export const getRouteData = ({
 
         ViewToRender = {
           Component: DocumentView,
+          loader: DocumentViewLoader,
           viewKey: 'document',
         }
 
@@ -360,6 +362,7 @@ export const getRouteData = ({
 
           ViewToRender = {
             Component: DocumentView,
+            loader: DocumentViewLoader,
             viewKey: 'document',
           }
 
@@ -418,6 +421,7 @@ export const getRouteData = ({
 
             ViewToRender = {
               Component: DocumentView,
+              loader: DocumentViewLoader,
               viewKey: 'document',
             }
 
@@ -446,6 +450,7 @@ export const getRouteData = ({
 
         ViewToRender = {
           Component: DocumentView,
+          loader: DocumentViewLoader,
           viewKey: 'document',
         }
 

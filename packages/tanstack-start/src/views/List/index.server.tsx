@@ -25,6 +25,7 @@ import {
   transformColumnsToSearchParams,
 } from 'payload/shared'
 
+import { getTableData } from '../../../../ui/src/utilities/renderTable.js'
 import { getDocumentPermissions } from '../Document/getDocumentPermissions.js'
 import { enrichDocsWithVersionStatus } from './enrichDocsWithVersionStatus.js'
 import { handleGroupBy } from './handleGroupBy.js'
@@ -207,7 +208,7 @@ export const renderListView = async (args: RenderListViewArgs) => {
       }
     }
 
-    let Table: React.ReactNode | React.ReactNode[] = null
+    let table: any = null
     let columnState: Column[] = []
     let data: PaginatedDocs = {
       // no results default
@@ -246,7 +247,7 @@ export const renderListView = async (args: RenderListViewArgs) => {
 
     try {
       if (collectionConfig.admin.groupBy && query.groupBy) {
-        ;({ columnState, data, Table } = await handleGroupBy({
+        ;({ columnState, data /* TODO: Table */ } = await handleGroupBy({
           clientCollectionConfig,
           clientConfig,
           collectionConfig,
@@ -296,7 +297,7 @@ export const renderListView = async (args: RenderListViewArgs) => {
           data,
           req,
         })
-        ;({ columnState, Table } = renderTable({
+        ;({ columnState, table } = getTableData({
           clientCollectionConfig,
           collectionConfig,
           columns,
@@ -405,7 +406,7 @@ export const renderListView = async (args: RenderListViewArgs) => {
       queryPresetPermissions,
       // renderedFilters,
       resolvedFilterOptions,
-      // Table,
+      table,
       viewType,
     }
   }
