@@ -13,8 +13,9 @@ import type { LanguageOptions } from 'payload'
 
 import { importDateFNSLocale, t } from '@payloadcms/translations'
 import { enUS } from 'date-fns/locale/en-US'
-import { useRouter } from 'next/navigation.js'
 import React, { createContext, use, useEffect, useState } from 'react'
+
+import { useRouter } from '../Router/index.js'
 
 type ContextType<
   TAdditionalTranslations = {},
@@ -81,7 +82,8 @@ export const TranslationProvider: React.FC<Props> = ({
     async (lang: string) => {
       try {
         await switchLanguageServerAction(lang)
-        router.refresh()
+        // TODO
+        // router.reload()
       } catch (error) {
         // eslint-disable-next-line no-console
         console.error(`Error loading language: "${lang}"`, error)

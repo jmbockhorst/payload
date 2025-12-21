@@ -1,10 +1,10 @@
-import type { AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime.js'
-
 import { formatAdminURL } from 'payload/shared'
+
+import type { RouterContextValue } from '../providers/Router/index.js'
 
 type BackToDashboardProps = {
   adminRoute: string
-  router: AppRouterInstance
+  router: RouterContextValue
   serverURL?: string
 }
 

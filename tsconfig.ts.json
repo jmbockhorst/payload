@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "strictNullChecks": true
   },
-  "include": ["tanstack/**/*.ts", "tanstack/**/*.tsx"]
+  "include": ["tanstack-start/**/*.ts", "tanstack-start/**/*.tsx"]
 }

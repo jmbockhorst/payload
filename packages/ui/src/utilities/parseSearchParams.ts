@@ -1,6 +1,6 @@
-import type { ReadonlyURLSearchParams } from 'next/navigation.js'
-
 import * as qs from 'qs-esm'
+
+import type { ReadonlyURLSearchParams } from '../providers/Router/index.js'
 
 /**
  * A utility function to parse URLSearchParams into a ParsedQs object.

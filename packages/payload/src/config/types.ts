@@ -888,7 +888,7 @@ export type Config = {
        * You can use generators to add custom components to the component import map.
        * This allows you to import custom components in the admin panel.
        */
-      generators?: ImportMapGenerators
+      // generators?: ImportMapGenerators
       /**
        * If Payload cannot find the import map file location automatically,
        * you can manually provide it here.

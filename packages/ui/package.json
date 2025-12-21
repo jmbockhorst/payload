@@ -51,6 +51,11 @@
       "types": "./src/elements/RenderServerComponent/index.tsx",
       "default": "./src/elements/RenderServerComponent/index.tsx"
     },
+    "./providers/Router": {
+      "import": "./src/providers/Router/index.tsx",
+      "types": "./src/providers/Router/index.tsx",
+      "default": "./src/providers/Router/index.tsx"
+    },
     "./rsc": {
       "import": "./src/exports/rsc/index.ts",
       "types": "./src/exports/rsc/index.ts",

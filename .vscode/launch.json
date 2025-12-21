@@ -10,6 +10,13 @@
       "cwd": "${workspaceFolder}"
     },
     {
+      "command": "pnpm tsx --no-deprecation test/dev.ts --tanstack",
+      "cwd": "${workspaceFolder}",
+      "name": "Run Dev TanStack Start",
+      "request": "launch",
+      "type": "node-terminal"
+    },
+    {
       "command": "pnpm tsx --no-deprecation test/dev.ts _community",
       "cwd": "${workspaceFolder}",
       "name": "Run Dev Community",

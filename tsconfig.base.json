@@ -71,8 +71,8 @@
       "@payloadcms/next/*": [
         "./packages/next/src/exports/*.ts"
       ],
-      "@payloadcms/tanstack/*": [
-        "./packages/tanstack/src/exports/*.ts"
+      "@payloadcms/tanstack-start/*": [
+        "./packages/tanstack-start/src/exports/*.ts"
       ],
       "@payloadcms/richtext-lexical/client": [
         "./packages/richtext-lexical/src/exports/client/index.ts"

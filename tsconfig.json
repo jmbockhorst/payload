@@ -40,7 +40,7 @@
       "path": "./packages/next"
     },
     {
-      "path": "./packages/tanstack"
+      "path": "./packages/tanstack-start"
     },
     {
       "path": "./packages/payload"

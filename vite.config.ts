@@ -21,7 +21,7 @@ const config = defineConfig({
       projects: ['./tsconfig.json'],
     }),
     tanstackStart({
-      srcDirectory: './tanstack',
+      srcDirectory: './tanstack-start',
     }),
     viteReact(),
   ],

@@ -155,6 +155,7 @@
     "@swc/core": "1.15.3",
     "@swc/jest": "0.2.39",
     "@tanstack/react-router": "1.141.6",
+    "@tanstack/react-router-devtools": "1.141.8",
     "@tanstack/react-start": "1.141.7",
     "@types/fs-extra": "^11.0.2",
     "@types/jest": "29.5.12",

@@ -49,8 +49,8 @@ type Props = {
   readonly languageOptions: LanguageOptions
   readonly locale?: Locale['code']
   readonly permissions: SanitizedPermissions
-  readonly serverFunction: ServerFunctionClient
-  readonly switchLanguageServerAction?: (lang: string) => Promise<void>
+  // readonly serverFunction: ServerFunctionClient
+  // readonly switchLanguageServerAction?: (lang: string) => Promise<void>
   readonly theme: Theme
   readonly translations: I18nClient['translations']
   readonly user: null | TypedUser
@@ -66,8 +66,8 @@ export const RootProvider: React.FC<Props> = ({
   languageOptions,
   locale,
   permissions,
-  serverFunction,
-  switchLanguageServerAction,
+  // serverFunction,
+  // switchLanguageServerAction,
   theme,
   translations,
   user,
@@ -76,71 +76,76 @@ export const RootProvider: React.FC<Props> = ({
 
   return (
     <ClickOutsideProvider>
-      <ServerFunctionsProvider serverFunction={serverFunction}>
-        <RouteTransitionProvider>
-          <RouteCache
-            cachingEnabled={process.env.NEXT_PUBLIC_ENABLE_ROUTER_CACHE_REFRESH === 'true'}
+      {/* <ServerFunctionsProvider serverFunction={serverFunction}> */}
+      <RouteTransitionProvider>
+        {/* <RouteCache cachingEnabled={process.env.NEXT_PUBLIC_ENABLE_ROUTER_CACHE_REFRESH === 'true'}> */}
+        <ConfigProvider config={config}>
+          {/* <ClientFunctionProvider>
+              <TranslationProvider
+                dateFNSKey={dateFNSKey}
+                fallbackLang={fallbackLang}
+                language={languageCode}
+                languageOptions={languageOptions}
+                // switchLanguageServerAction={switchLanguageServerAction}
+                switchLanguageServerAction={() => Promise.resolve()}
+                translations={translations}
+              > */}
+          <WindowInfoProvider
+            breakpoints={{
+              l: '(max-width: 1440px)',
+              m: '(max-width: 1024px)',
+              s: '(max-width: 768px)',
+              xs: '(max-width: 400px)',
+            }}
           >
-            <ConfigProvider config={config}>
-              <ClientFunctionProvider>
-                <TranslationProvider
-                  dateFNSKey={dateFNSKey}
-                  fallbackLang={fallbackLang}
-                  language={languageCode}
-                  languageOptions={languageOptions}
-                  switchLanguageServerAction={switchLanguageServerAction}
-                  translations={translations}
-                >
-                  <WindowInfoProvider
-                    breakpoints={{
-                      l: '(max-width: 1440px)',
-                      m: '(max-width: 1024px)',
-                      s: '(max-width: 768px)',
-                      xs: '(max-width: 400px)',
-                    }}
-                  >
-                    <ScrollInfoProvider>
-                      <SearchParamsProvider>
-                        <ModalProvider classPrefix="payload" transTime={0} zIndex="var(--z-modal)">
-                          <CloseModalOnRouteChange />
-                          <AuthProvider permissions={permissions} user={user}>
-                            <PreferencesProvider>
-                              <ThemeProvider theme={theme}>
-                                <ParamsProvider>
-                                  <LocaleProvider locale={locale}>
-                                    <StepNavProvider>
-                                      <LoadingOverlayProvider>
-                                        <DocumentEventsProvider>
-                                          <NavProvider initialIsOpen={isNavOpen}>
-                                            <UploadHandlersProvider>
-                                              <DndContext
-                                                collisionDetection={pointerWithin}
-                                                id={dndContextID}
-                                              >
-                                                {children}
-                                              </DndContext>
-                                            </UploadHandlersProvider>
-                                          </NavProvider>
-                                        </DocumentEventsProvider>
-                                      </LoadingOverlayProvider>
-                                    </StepNavProvider>
-                                  </LocaleProvider>
-                                </ParamsProvider>
-                              </ThemeProvider>
-                            </PreferencesProvider>
-                            <ModalContainer />
-                            <StayLoggedInModal />
-                          </AuthProvider>
-                        </ModalProvider>
-                      </SearchParamsProvider>
-                    </ScrollInfoProvider>
-                  </WindowInfoProvider>
-                </TranslationProvider>
-              </ClientFunctionProvider>
-            </ConfigProvider>
-          </RouteCache>
-        </RouteTransitionProvider>
-      </ServerFunctionsProvider>
+            {/* <ScrollInfoProvider> */}
+            {/* <SearchParamsProvider>
+                      <ModalProvider classPrefix="payload" transTime={0} zIndex="var(--z-modal)">
+                        <CloseModalOnRouteChange />
+                       */}
+            <AuthProvider permissions={permissions} user={user}>
+              {' '}
+              {/*
+                          <PreferencesProvider>
+                            <ThemeProvider theme={theme}>
+                              <ParamsProvider>
+                                <LocaleProvider locale={locale}> */}
+              <StepNavProvider>
+                {/* <LoadingOverlayProvider>
+                                      <DocumentEventsProvider>
+                                        <NavProvider initialIsOpen={isNavOpen}>
+                                          <UploadHandlersProvider>
+                                            <DndContext
+                                              collisionDetection={pointerWithin}
+                                              id={dndContextID}
+                                            > */}
+
+                {children}
+                {/* </DndContext>
+                                          </UploadHandlersProvider>
+                                        </NavProvider>
+                                      </DocumentEventsProvider>
+                                    </LoadingOverlayProvider> */}
+              </StepNavProvider>
+              {/* </LocaleProvider>
+                              </ParamsProvider>
+                            </ThemeProvider>
+                          </PreferencesProvider>
+                          <ModalContainer />
+                          <StayLoggedInModal />
+                        */}{' '}
+            </AuthProvider>{' '}
+            {/*
+                      </ModalProvider>
+                    </SearchParamsProvider> */}
+            {/* </ScrollInfoProvider> */}
+          </WindowInfoProvider>
+          {/* </TranslationProvider>
+            </ClientFunctionProvider> */}
+        </ConfigProvider>
+        {/* </RouteCache> */}
+      </RouteTransitionProvider>
+      {/* </ServerFunctionsProvider> */}
       <ToastContainer config={config} />
     </ClickOutsideProvider>
   )

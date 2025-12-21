@@ -1,8 +1,8 @@
 'use client'
 import NextLinkImport from 'next/link.js'
-import { useRouter } from 'next/navigation.js'
 import React from 'react'
 
+import { useRouter } from '../../providers/Router/index.js'
 import { useRouteTransition } from '../../providers/RouteTransition/index.js'
 import { formatUrl } from './formatUrl.js'
 
@@ -66,9 +66,9 @@ export const Link: React.FC<Props> = ({
           const url = typeof href === 'string' ? href : formatUrl(href)
 
           if (replace) {
-            void router.replace(url, { scroll })
+            router.push(url, { scroll })
           } else {
-            void router.push(url, { scroll })
+            router.push(url, { scroll })
           }
         })
       }}
