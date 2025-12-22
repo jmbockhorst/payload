@@ -33,6 +33,7 @@ import { DefaultTemplateLoader } from '../../templates/Default/index.server.js'
 import { getPreferences } from '../../utilities/getPreferences.js'
 import { getVisibleEntities } from '../../utilities/getVisibleEntities.js'
 import { initReq } from '../../utilities/initReq.js'
+import { parseRouteSegments } from '../../utilities/parseRouteSegments.js'
 import { getCustomViewByRoute } from './getCustomViewByRoute.js'
 import { getRouteData } from './getRouteData.js'
 
@@ -63,7 +64,7 @@ export const RootPageLoader = async ({
     routes: { admin: adminRoute },
   } = config
 
-  const segments = params._splat?.split('/').filter(Boolean) || []
+  const segments = parseRouteSegments(params)
 
   // Intentionally omit `serverURL` to ensure relative path
   const currentRoute = formatAdminURL({

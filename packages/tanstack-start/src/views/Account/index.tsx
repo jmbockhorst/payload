@@ -3,7 +3,7 @@ import type { AdminViewServerProps, DocumentViewServerPropsOnly } from 'payload'
 import { DocumentInfoProvider, EditDepthProvider, HydrateAuthProvider } from '@payloadcms/ui'
 import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent'
 import { buildFormState } from '@payloadcms/ui/utilities/buildFormState'
-import { notFound } from 'next/navigation.js'
+import { notFound } from '@tanstack/react-router'
 import React from 'react'
 
 import { DocumentHeader } from '../../elements/DocumentHeader/index.js'
@@ -165,5 +165,5 @@ export async function AccountView({ initPageResult, params, searchParams }: Admi
     )
   }
 
-  return notFound()
+  notFound({ throw: true })
 }

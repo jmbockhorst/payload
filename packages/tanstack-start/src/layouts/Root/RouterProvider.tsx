@@ -1,3 +1,4 @@
+import type { ReadonlyURLSearchParams } from '@payloadcms/ui/providers/Router'
 import type { PropsWithChildren } from 'react'
 
 import {
@@ -11,7 +12,7 @@ import React from 'react'
 
 export const RouterProvider: React.FC<PropsWithChildren> = ({ children }) => {
   const location = useLocation()
-  const searchParams = useSearch({ strict: false })
+  const searchParams = new URLSearchParams(useSearch({ strict: false }))
   const navigate = useNavigate()
   const params = useParams({ strict: false })
 
@@ -36,7 +37,7 @@ export const RouterProvider: React.FC<PropsWithChildren> = ({ children }) => {
       }}
     >
       <PathnameContext value={location.pathname}>
-        <SearchParamsContext value={searchParams}>
+        <SearchParamsContext value={searchParams as ReadonlyURLSearchParams}>
           <ParamsContext value={params}>{children}</ParamsContext>
         </SearchParamsContext>
       </PathnameContext>

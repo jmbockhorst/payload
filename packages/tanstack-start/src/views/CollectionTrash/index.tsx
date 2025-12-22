@@ -1,7 +1,7 @@
 import type { AdminViewServerProps, ListQuery } from 'payload'
 import type React from 'react'
 
-import { notFound } from 'next/navigation.js'
+import { notFound } from '@tanstack/react-router'
 
 import { renderListView } from '../List/index.js'
 
@@ -33,7 +33,7 @@ export const TrashView: React.FC<Omit<RenderTrashViewArgs, 'enableRowSelections'
     return TrashList
   } catch (error) {
     if (error.message === 'not-found') {
-      notFound()
+      notFound({ throw: true })
     }
     console.error(error) // eslint-disable-line no-console
   }

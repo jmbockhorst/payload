@@ -1,6 +1,6 @@
 import type React from 'react'
 
-import { notFound } from 'next/navigation.js'
+import { isRedirect, notFound } from '@tanstack/react-router'
 
 import type { BuildFolderViewArgs } from './buildView.js'
 
@@ -11,11 +11,12 @@ export const BrowseByFolder: React.FC<BuildFolderViewArgs> = async (args) => {
     const { View } = await buildBrowseByFolderView(args)
     return View
   } catch (error) {
-    if (error?.message === 'NEXT_REDIRECT') {
+    if (isRedirect(error)) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw error
     }
     if (error.message === 'not-found') {
-      notFound()
+      notFound({ throw: true })
     } else {
       console.error(error) // eslint-disable-line no-console
     }

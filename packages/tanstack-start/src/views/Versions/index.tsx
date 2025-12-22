@@ -1,5 +1,5 @@
 import { Gutter, ListQueryProvider, SetDocumentStepNav } from '@payloadcms/ui'
-import { notFound } from 'next/navigation.js'
+import { notFound } from '@tanstack/react-router'
 import { type DocumentViewServerProps, type PaginatedDocs, type Where } from 'payload'
 import { formatApiURL, hasDraftsEnabled, isNumber } from 'payload/shared'
 import React from 'react'
@@ -7,8 +7,8 @@ import React from 'react'
 import { fetchLatestVersion, fetchVersions } from '../Version/fetchVersions.js'
 import { VersionDrawerCreatedAtCell } from '../Version/SelectComparison/VersionDrawer/CreatedAtCell.js'
 import { buildVersionColumns } from './buildColumns.js'
-import { VersionsViewClient } from './index.client.js'
 import './index.scss'
+import { VersionsViewClient } from './index.client.js'
 
 const baseClass = 'versions'
 
@@ -77,7 +77,7 @@ export async function VersionsView(props: DocumentViewServerProps) {
   })
 
   if (!versionsData) {
-    return notFound()
+    notFound({ throw: true })
   }
 
   const [currentlyPublishedVersion, latestDraftVersion] = await Promise.all([

@@ -11,7 +11,7 @@ import { DefaultCollectionFolderView, HydrateAuthProvider } from '@payloadcms/ui
 import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent'
 import { getFolderResultsComponentAndData, upsertPreferences } from '@payloadcms/ui/rsc'
 import { formatAdminURL } from '@payloadcms/ui/shared'
-import { redirect } from 'next/navigation.js'
+import { redirect } from '@tanstack/react-router'
 import React from 'react'
 
 // import { renderFolderViewSlots } from './renderFolderViewSlots.js'
@@ -127,13 +127,14 @@ export const buildCollectionFolderView = async (
       ((resolvedFolderID && folderID && folderID !== resolvedFolderID) ||
         (folderID && !resolvedFolderID))
     ) {
-      redirect(
-        formatAdminURL({
+      redirect({
+        throw: true,
+        to: formatAdminURL({
           adminRoute,
           path: `/collections/${collectionSlug}/${config.folders.slug}`,
           serverURL: config.serverURL,
         }),
-      )
+      })
     }
 
     const serverProps: FolderListViewServerPropsOnly = {

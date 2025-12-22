@@ -2,9 +2,11 @@
 import type { SanitizedConfig } from 'payload'
 
 import { Button, useConfig } from '@payloadcms/ui'
-import { useParams, usePathname, useSearchParams } from 'next/navigation.js'
+import { useLocation, useParams, useSearch } from '@tanstack/react-router'
 import { formatAdminURL } from 'payload/shared'
 import React from 'react'
+
+import { parseRouteSegments } from '../../../../utilities/parseRouteSegments.js'
 
 export const DocumentTabLink: React.FC<{
   adminRoute: SanitizedConfig['routes']['admin']
@@ -23,15 +25,15 @@ export const DocumentTabLink: React.FC<{
   isActive: isActiveFromProps,
   newTab,
 }) => {
-  const pathname = usePathname()
-  const params = useParams()
+  const pathname = useLocation().pathname
+  const params = useParams({ strict: false })
   const { config } = useConfig()
 
-  const searchParams = useSearchParams()
+  const searchParams = useSearch({ strict: false })
 
   const locale = searchParams.get('locale')
 
-  const [entityType, entitySlug, segmentThree, segmentFour, ...rest] = params.segments || []
+  const [entityType, entitySlug, segmentThree, segmentFour, ...rest] = parseRouteSegments(params)
   const isCollection = entityType === 'collections'
 
   let docPath = formatAdminURL({

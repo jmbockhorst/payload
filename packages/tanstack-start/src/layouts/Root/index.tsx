@@ -17,9 +17,11 @@ import type {
   RouteConstraints,
   UpdatableRouteOptions,
 } from '@tanstack/react-router'
+import type { ServerFunctionClient } from 'payload'
 
 import appCss from '@payloadcms/ui/scss/app.scss?url'
 import { HeadContent, Outlet, RouteOptions, Scripts, useLoaderData } from '@tanstack/react-router'
+
 // import { getNavPrefs } from '../../elements/Nav/getNavPrefs.js'
 // import { getRequestTheme } from '../../utilities/getRequestTheme.js'
 // import { initReq } from '../../utilities/initReq.js'
@@ -36,7 +38,7 @@ export const metadata = {
   title: 'Next.js',
 }
 
-export const RootLayout_ = () => {
+export const RootLayout_ = ({ serverFunction }: { serverFunction: ServerFunctionClient }) => {
   const {
     clientConfig,
     dateFNSKey,
@@ -68,7 +70,7 @@ export const RootLayout_ = () => {
             languageOptions={languageOptions}
             locale={locale}
             permissions={permissions}
-            // serverFunction={serverFunction}
+            serverFunction={serverFunction}
             // switchLanguageServerAction={switchLanguageServerAction}
             theme={theme}
             translations={translations}
@@ -103,12 +105,12 @@ export const RootLayout_ = () => {
   )
 }
 
-export const RootLayout = {
-  component: RootLayout_,
+export const RootLayout = ({ serverFunction }: { serverFunction: ServerFunctionClient }) => ({
+  component: () => <RootLayout_ serverFunction={serverFunction} />,
   head: () => ({
     links: [{ href: appCss, rel: 'stylesheet' }],
   }),
-}
+})
 
 // export const RootLayout_ = async ({
 //   children,

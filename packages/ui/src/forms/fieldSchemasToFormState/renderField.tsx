@@ -251,24 +251,24 @@ export const renderField: RenderFieldMethod = ({
         fieldConfig.admin.components = {}
       }
 
-      fieldState.customComponents.Field = !mockRSCs ? (
-        <WatchCondition path={path}>
-          {RenderServerComponent({
-            clientProps,
-            Component: fieldConfig.editor.FieldComponent,
-            importMap: req.payload.importMap,
-            serverProps: {
-              ...serverProps,
-              // Manually inject lexical-specific `sanitizedEditorConfig` server prop, in order to reduce the size of the field schema.
-              // Otherwise, the editorConfig would be included twice - once on the top-level, and once as part of the `FieldComponent` server props.
-              sanitizedEditorConfig:
-                'editorConfig' in fieldConfig.editor ? fieldConfig.editor.editorConfig : undefined,
-            },
-          })}
-        </WatchCondition>
-      ) : (
-        'Mock'
-      )
+      // fieldState.customComponents.Field = !mockRSCs ? (
+      //   <WatchCondition path={path}>
+      //     {RenderServerComponent({
+      //       clientProps,
+      //       Component: fieldConfig.editor.FieldComponent,
+      //       importMap: req.payload.importMap,
+      //       serverProps: {
+      //         ...serverProps,
+      //         // Manually inject lexical-specific `sanitizedEditorConfig` server prop, in order to reduce the size of the field schema.
+      //         // Otherwise, the editorConfig would be included twice - once on the top-level, and once as part of the `FieldComponent` server props.
+      //         sanitizedEditorConfig:
+      //           'editorConfig' in fieldConfig.editor ? fieldConfig.editor.editorConfig : undefined,
+      //       },
+      //     })}
+      //   </WatchCondition>
+      // ) : (
+      //   'Mock'
+      // )
 
       break
     }
@@ -283,15 +283,15 @@ export const renderField: RenderFieldMethod = ({
 
           const Component = fieldConfig.admin.components[key]
 
-          fieldState.customComponents[key] = !mockRSCs
-            ? RenderServerComponent({
-                clientProps,
-                Component,
-                importMap: req.payload.importMap,
-                key: `field.admin.components.${key}`,
-                serverProps,
-              })
-            : 'Mock'
+          // fieldState.customComponents[key] = !mockRSCs
+          //   ? RenderServerComponent({
+          //       clientProps,
+          //       Component,
+          //       importMap: req.payload.importMap,
+          //       key: `field.admin.components.${key}`,
+          //       serverProps,
+          //     })
+          //   : 'Mock'
         }
       }
       break

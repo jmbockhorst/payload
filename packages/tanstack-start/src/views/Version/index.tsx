@@ -10,7 +10,7 @@ import { formatDate } from '@payloadcms/ui/shared'
 import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig'
 import { getClientSchemaMap } from '@payloadcms/ui/utilities/getClientSchemaMap'
 import { getSchemaMap } from '@payloadcms/ui/utilities/getSchemaMap'
-import { notFound } from 'next/navigation.js'
+import { notFound } from '@tanstack/react-router'
 import { hasDraftsEnabled } from 'payload/shared'
 import React from 'react'
 
@@ -67,7 +67,7 @@ export async function VersionView(props: DocumentViewServerProps) {
   })
 
   if (!versionTo) {
-    return notFound()
+    notFound({ throw: true })
   }
 
   const [

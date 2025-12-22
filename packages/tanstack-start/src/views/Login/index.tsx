@@ -1,13 +1,13 @@
 import type { AdminViewServerProps, ServerProps } from 'payload'
 
 import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent'
-import { redirect } from 'next/navigation.js'
+import { redirect } from '@tanstack/react-router'
 import { getSafeRedirect } from 'payload/shared'
 import React, { Fragment } from 'react'
 
 import { Logo } from '../../elements/Logo/index.js'
-import { LoginForm } from './LoginForm/index.js'
 import './index.scss'
+import { LoginForm } from './LoginForm/index.js'
 export const loginBaseClass = 'login'
 
 export function LoginView({ initPageResult, params, searchParams }: AdminViewServerProps) {
@@ -28,7 +28,7 @@ export function LoginView({ initPageResult, params, searchParams }: AdminViewSer
   const redirectUrl = getSafeRedirect({ fallbackTo: admin, redirectTo: searchParams.redirect })
 
   if (user) {
-    redirect(redirectUrl)
+    redirect({ throw: true, to: redirectUrl })
   }
 
   const collectionConfig = payload?.collections?.[userSlug]?.config

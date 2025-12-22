@@ -9,7 +9,7 @@ import {
   useListQuery,
   useTranslation,
 } from '@payloadcms/ui'
-import { useSearchParams } from 'next/navigation.js'
+import { useSearch } from '@tanstack/react-router'
 import React from 'react'
 
 export const VersionsViewClient: React.FC<{
@@ -22,7 +22,7 @@ export const VersionsViewClient: React.FC<{
 
   const { data, handlePageChange, handlePerPageChange } = useListQuery()
 
-  const searchParams = useSearchParams()
+  const searchParams = useSearch({ strict: false })
   const limit = searchParams.get('limit')
 
   const { i18n } = useTranslation()

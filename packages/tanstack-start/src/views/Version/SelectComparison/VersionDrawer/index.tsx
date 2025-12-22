@@ -9,10 +9,10 @@ import {
   useServerFunctions,
   useTranslation,
 } from '@payloadcms/ui'
-import { useSearchParams } from 'next/navigation.js'
 
 import './index.scss'
 
+import { useSearch } from '@tanstack/react-router'
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 export const baseClass = 'version-drawer'
@@ -33,7 +33,7 @@ export const VersionDrawerContent: React.FC<{
   const { collectionSlug, docID, drawerSlug, globalSlug } = props
   const { isTrashed } = useDocumentInfo()
   const { closeModal } = useModal()
-  const searchParams = useSearchParams()
+  const searchParams = useSearch({ strict: false })
   const prevSearchParams = useRef(searchParams)
 
   const { renderDocument } = useServerFunctions()

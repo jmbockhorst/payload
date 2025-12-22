@@ -6,6 +6,7 @@ import type {
 } from 'payload'
 
 import {
+  DefaultEditView,
   DocumentInfoProvider,
   EditDepthProvider,
   HydrateAuthProvider,
@@ -380,12 +381,13 @@ export function DocumentView({
   currentEditor,
   disableActions,
   docPermissions,
+  documentSubViewType,
   globalSlug,
   hasPublishedDoc,
   hasPublishPermission,
   hasSavePermission,
   initialData,
-  // initialState,
+  initialState,
   isEditing,
   isLivePreviewEnabled,
   isLivePreviewing,
@@ -405,7 +407,16 @@ export function DocumentView({
   unpublishedVersionCount,
   url,
   versionCount,
+  viewKey,
+  viewType,
 }: DocumentViewLoaderResult) {
+  const clientProps: DocumentViewClientProps = {
+    formState: initialState,
+    // ...documentSlots,
+    documentSubViewType,
+    viewType,
+  }
+
   return (
     <DocumentInfoProvider
       apiURL={apiURL}
@@ -419,7 +430,7 @@ export function DocumentView({
       hasSavePermission={hasSavePermission}
       id={id}
       initialData={initialData}
-      // initialState={initialState}
+      initialState={initialState}
       isEditing={isEditing}
       isLocked={isLocked}
       isTrashed={isTrashed}
@@ -453,13 +464,7 @@ export function DocumentView({
         )} */}
         <HydrateAuthProvider permissions={permissions} />
         <EditDepthProvider>
-          <></>
-          {/* {RenderServerComponent({
-            clientProps,
-            Component: View,
-            importMap,
-            serverProps: documentViewServerProps,
-          })} */}
+          {viewKey === 'default' && <DefaultEditView {...clientProps} />}
         </EditDepthProvider>
       </LivePreviewProvider>
     </DocumentInfoProvider>

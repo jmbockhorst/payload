@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PayloadRouteImport } from './routes/_payload'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PayloadApiSplatRouteImport } from './routes/_payload/api/$'
 import { Route as PayloadAdminSplatRouteImport } from './routes/_payload/admin/$'
 
 const PayloadRoute = PayloadRouteImport.update({
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PayloadApiSplatRoute = PayloadApiSplatRouteImport.update({
+  id: '/api/$',
+  path: '/api/$',
+  getParentRoute: () => PayloadRoute,
+} as any)
 const PayloadAdminSplatRoute = PayloadAdminSplatRouteImport.update({
   id: '/admin/$',
   path: '/admin/$',
@@ -31,23 +37,26 @@ const PayloadAdminSplatRoute = PayloadAdminSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin/$': typeof PayloadAdminSplatRoute
+  '/api/$': typeof PayloadApiSplatRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin/$': typeof PayloadAdminSplatRoute
+  '/api/$': typeof PayloadApiSplatRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_payload': typeof PayloadRouteWithChildren
   '/_payload/admin/$': typeof PayloadAdminSplatRoute
+  '/_payload/api/$': typeof PayloadApiSplatRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/admin/$'
+  fullPaths: '/' | '/admin/$' | '/api/$'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/admin/$'
-  id: '__root__' | '/' | '/_payload' | '/_payload/admin/$'
+  to: '/' | '/admin/$' | '/api/$'
+  id: '__root__' | '/' | '/_payload' | '/_payload/admin/$' | '/_payload/api/$'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -71,6 +80,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_payload/api/$': {
+      id: '/_payload/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof PayloadApiSplatRouteImport
+      parentRoute: typeof PayloadRoute
+    }
     '/_payload/admin/$': {
       id: '/_payload/admin/$'
       path: '/admin/$'
@@ -83,10 +99,12 @@ declare module '@tanstack/react-router' {
 
 interface PayloadRouteChildren {
   PayloadAdminSplatRoute: typeof PayloadAdminSplatRoute
+  PayloadApiSplatRoute: typeof PayloadApiSplatRoute
 }
 
 const PayloadRouteChildren: PayloadRouteChildren = {
   PayloadAdminSplatRoute: PayloadAdminSplatRoute,
+  PayloadApiSplatRoute: PayloadApiSplatRoute,
 }
 
 const PayloadRouteWithChildren =

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import type { SanitizedConfig } from 'payload'
 
 import { getNextRequestI18n } from '../../utilities/getNextRequestI18n.js'
+import { parseRouteSegments } from '../../utilities/parseRouteSegments.js'
 import { generateAccountViewMetadata } from '../Account/metadata.js'
 import { generateBrowseByFolderMetadata } from '../BrowseByFolder/metadata.js'
 import { generateCollectionFolderMetadata } from '../CollectionFolders/metadata.js'
@@ -52,7 +53,7 @@ export const generatePageMetadata = async ({
     }
     return acc
   }, [])
-  const segments = Array.isArray(params.segments) ? params.segments : []
+  const segments = parseRouteSegments(params)
 
   const currentRoute = `/${segments.join('/')}`
   const [segmentOne, segmentTwo, segmentThree] = segments

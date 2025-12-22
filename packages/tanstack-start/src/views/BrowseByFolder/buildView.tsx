@@ -11,7 +11,7 @@ import { DefaultBrowseByFolderView, HydrateAuthProvider } from '@payloadcms/ui'
 import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent'
 import { getFolderResultsComponentAndData, upsertPreferences } from '@payloadcms/ui/rsc'
 import { formatAdminURL } from '@payloadcms/ui/shared'
-import { redirect } from 'next/navigation.js'
+import { redirect } from '@tanstack/react-router'
 import React from 'react'
 
 export type BuildFolderViewArgs = {
@@ -139,13 +139,14 @@ export const buildBrowseByFolderView = async (
     ((resolvedFolderID && folderID && folderID !== resolvedFolderID) ||
       (folderID && !resolvedFolderID))
   ) {
-    redirect(
-      formatAdminURL({
+    redirect({
+      throw: true,
+      to: formatAdminURL({
         adminRoute,
         path: config.admin.routes.browseByFolder,
         serverURL: config.serverURL,
       }),
-    )
+    })
   }
 
   const serverProps: Omit<FolderListViewServerPropsOnly, 'collectionConfig' | 'listPreferences'> = {

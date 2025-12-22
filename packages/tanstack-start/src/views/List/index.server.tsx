@@ -14,7 +14,7 @@ import type {
 import type React from 'react'
 
 import { getColumns, renderFilters, renderTable, upsertPreferences } from '@payloadcms/ui/rsc'
-import { notFound } from 'next/navigation.js'
+import { notFound } from '@tanstack/react-router'
 import {
   appendUploadSelectFields,
   combineWhereConstraints,
@@ -420,7 +420,7 @@ export const ListViewLoader = async (args: RenderListViewArgs) => {
     return await renderListView({ ...args, enableRowSelections: true })
   } catch (error) {
     if (error.message === 'not-found') {
-      notFound()
+      notFound({ throw: true })
     } else {
       console.error(error) // eslint-disable-line no-console
     }

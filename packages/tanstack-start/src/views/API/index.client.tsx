@@ -14,10 +14,10 @@ import {
   useLocale,
   useTranslation,
 } from '@payloadcms/ui'
-import { useSearchParams } from 'next/navigation.js'
 
 import './index.scss'
 
+import { useSearch } from '@tanstack/react-router'
 import { hasDraftsEnabled } from 'payload/shared'
 import * as React from 'react'
 
@@ -29,7 +29,7 @@ const baseClass = 'query-inspector'
 export const APIViewClient: React.FC = () => {
   const { id, collectionSlug, globalSlug, initialData, isTrashed } = useDocumentInfo()
 
-  const searchParams = useSearchParams()
+  const searchParams = useSearch({ strict: false })
   const { i18n, t } = useTranslation()
   const { code } = useLocale()
 

@@ -23,6 +23,15 @@ export type ViewFromConfig<TProps extends object> = {
   ComponentConfig?: PayloadComponent<TProps>
 }
 
+export type DocumentViewKey =
+  | 'api'
+  | 'default'
+  | 'unauthorized'
+  | 'version'
+  | 'versions'
+  | ({} & string)
+
+export type DocumentViewLoader = (props: any) => Promise<any>
 export const getDocumentView = ({
   collectionConfig,
   config,
@@ -36,12 +45,13 @@ export const getDocumentView = ({
   globalConfig?: SanitizedGlobalConfig
   routeSegments: string[]
 }): {
-  View: ViewToRender
-  viewKey: string
+  // View: ViewToRender
+  viewKey: DocumentViewKey
+  viewLoader: DocumentViewLoader
 } | null => {
   // Conditionally import and lazy load the default view
-  let View: ViewToRender = null
-  let viewKey: string
+  // const View: ViewToRender = null
+  let viewKey: DocumentViewKey
 
   const {
     routes: { admin: adminRoute },
@@ -67,9 +77,11 @@ export const getDocumentView = ({
           // --> /collections/:collectionSlug/create
           case 'create': {
             if ('create' in docPermissions && docPermissions.create) {
-              View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+              // View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+              viewKey = 'default'
             } else {
-              View = UnauthorizedViewWithGutter
+              // View = UnauthorizedViewWithGutter
+              viewKey = 'unauthorized'
             }
             break
           }
@@ -99,9 +111,10 @@ export const getDocumentView = ({
 
             if (customViewKey) {
               viewKey = customViewKey
-              View = CustomViewComponent
+              // View = CustomViewComponent
             } else {
-              View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+              // View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+              viewKey = 'default'
             }
 
             break
@@ -117,14 +130,16 @@ export const getDocumentView = ({
       case 4: {
         // --> /collections/:collectionSlug/trash/:id
         if (segment3 === 'trash' && segment4) {
-          View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+          // View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+          viewKey = 'default'
           break
         }
         switch (segment4) {
           // --> /collections/:collectionSlug/:id/api
           case 'api': {
             if (collectionConfig?.admin?.hideAPIURL !== true) {
-              View = getCustomDocumentViewByKey(views, 'api') || DefaultAPIView
+              // View = getCustomDocumentViewByKey(views, 'api') || DefaultAPIView
+              viewKey = 'api'
             }
             break
           }
@@ -132,9 +147,11 @@ export const getDocumentView = ({
           case 'versions': {
             // --> /collections/:collectionSlug/:id/versions
             if (docPermissions?.readVersions) {
-              View = getCustomDocumentViewByKey(views, 'versions') || DefaultVersionsView
+              // View = getCustomDocumentViewByKey(views, 'versions') || DefaultVersionsView
+              viewKey = 'versions'
             } else {
-              View = UnauthorizedViewWithGutter
+              // View = UnauthorizedViewWithGutter
+              viewKey = 'unauthorized'
             }
             break
           }
@@ -164,7 +181,7 @@ export const getDocumentView = ({
 
             if (customViewKey) {
               viewKey = customViewKey
-              View = CustomViewComponent
+              // View = CustomViewComponent
             }
 
             break
@@ -183,31 +200,37 @@ export const getDocumentView = ({
           switch (segment5) {
             case 'api': {
               if (collectionConfig?.admin?.hideAPIURL !== true) {
-                View = getCustomDocumentViewByKey(views, 'api') || DefaultAPIView
+                // View = getCustomDocumentViewByKey(views, 'api') || DefaultAPIView
+                viewKey = 'api'
               }
               break
             }
             // --> /collections/:slug/trash/:id/versions
             case 'versions': {
               if (docPermissions?.readVersions) {
-                View = getCustomDocumentViewByKey(views, 'versions') || DefaultVersionsView
+                // View = getCustomDocumentViewByKey(views, 'versions') || DefaultVersionsView
+                viewKey = 'versions'
               } else {
-                View = UnauthorizedViewWithGutter
+                // View = UnauthorizedViewWithGutter
+                viewKey = 'unauthorized'
               }
               break
             }
 
             default: {
-              View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+              // View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+              viewKey = 'default'
               break
             }
           }
           // --> /collections/:collectionSlug/:id/versions/:version
         } else if (segment4 === 'versions') {
           if (docPermissions?.readVersions) {
-            View = getCustomDocumentViewByKey(views, 'version') || DefaultVersionView
+            // View = getCustomDocumentViewByKey(views, 'version') || DefaultVersionView
+            viewKey = 'version'
           } else {
-            View = UnauthorizedViewWithGutter
+            // View = UnauthorizedViewWithGutter
+            viewKey = 'unauthorized'
           }
         } else {
           // --> /collections/:collectionSlug/:id/<custom>/<custom>
@@ -232,7 +255,7 @@ export const getDocumentView = ({
 
           if (customViewKey) {
             viewKey = customViewKey
-            View = CustomViewComponent
+            // View = CustomViewComponent
           }
         }
 
@@ -247,9 +270,11 @@ export const getDocumentView = ({
 
         if (isTrashedVersionView) {
           if (docPermissions?.readVersions) {
-            View = getCustomDocumentViewByKey(views, 'version') || DefaultVersionView
+            // View = getCustomDocumentViewByKey(views, 'version') || DefaultVersionView
+            viewKey = 'version'
           } else {
-            View = UnauthorizedViewWithGutter
+            // View = UnauthorizedViewWithGutter
+            viewKey = 'unauthorized'
           }
         } else {
           // --> /collections/:collectionSlug/:id/<custom>/<custom>/<custom...>
@@ -274,7 +299,7 @@ export const getDocumentView = ({
 
           if (customViewKey) {
             viewKey = customViewKey
-            View = CustomViewComponent
+            // View = CustomViewComponent
           }
         }
 
@@ -289,7 +314,8 @@ export const getDocumentView = ({
     switch (routeSegments.length) {
       // --> /globals/:globalSlug
       case 2: {
-        View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+        // View = getCustomDocumentViewByKey(views, 'default') || DefaultEditView
+        viewKey = 'default'
         break
       }
 
@@ -301,7 +327,8 @@ export const getDocumentView = ({
           // --> /globals/:globalSlug/api
           case 'api': {
             if (globalConfig?.admin?.hideAPIURL !== true) {
-              View = getCustomDocumentViewByKey(views, 'api') || DefaultAPIView
+              // View = getCustomDocumentViewByKey(views, 'api') || DefaultAPIView
+              viewKey = 'api'
             }
 
             break
@@ -310,9 +337,11 @@ export const getDocumentView = ({
           case 'versions': {
             // --> /globals/:globalSlug/versions
             if (docPermissions?.readVersions) {
-              View = getCustomDocumentViewByKey(views, 'versions') || DefaultVersionsView
+              // View = getCustomDocumentViewByKey(views, 'versions') || DefaultVersionsView
+              viewKey = 'versions'
             } else {
-              View = UnauthorizedViewWithGutter
+              // View = UnauthorizedViewWithGutter
+              viewKey = 'unauthorized'
             }
             break
           }
@@ -338,12 +367,14 @@ export const getDocumentView = ({
               if (customViewKey) {
                 viewKey = customViewKey
 
-                View = CustomViewComponent
+                // View = CustomViewComponent
               } else {
-                View = DefaultEditView
+                // View = DefaultEditView
+                viewKey = 'default'
               }
             } else {
-              View = UnauthorizedViewWithGutter
+              // View = UnauthorizedViewWithGutter
+              viewKey = 'unauthorized'
             }
             break
           }
@@ -357,9 +388,11 @@ export const getDocumentView = ({
         // --> /globals/:globalSlug/versions/:version
         if (segment3 === 'versions') {
           if (docPermissions?.readVersions) {
-            View = getCustomDocumentViewByKey(views, 'version') || DefaultVersionView
+            // View = getCustomDocumentViewByKey(views, 'version') || DefaultVersionView
+            viewKey = 'version'
           } else {
-            View = UnauthorizedViewWithGutter
+            // View = UnauthorizedViewWithGutter
+            viewKey = 'unauthorized'
           }
         } else {
           // --> /globals/:globalSlug/<custom-segment>/<custom-segment>
@@ -377,7 +410,7 @@ export const getDocumentView = ({
 
           if (customViewKey) {
             viewKey = customViewKey
-            View = CustomViewComponent
+            // View = CustomViewComponent
           }
         }
 
@@ -387,7 +420,8 @@ export const getDocumentView = ({
   }
 
   return {
-    View,
+    // View,
     viewKey,
+    viewLoader: null,
   }
 }

@@ -6,12 +6,13 @@ let initedOGEndpoint = false
 
 const handlerBuilder =
   (config: Promise<SanitizedConfig> | SanitizedConfig) =>
-  async (
-    request: Request,
-    args: {
-      params: Promise<{ slug?: string[] }>
-    },
-  ): Promise<Response> => {
+  async ({
+    params,
+    request,
+  }: {
+    params: { _splat?: string }
+    request: Request
+  }): Promise<Response> => {
     const awaitedConfig = await config
 
     // Add this endpoint only when using Next.js, still can be overridden.
@@ -30,13 +31,9 @@ const handlerBuilder =
 
     initedOGEndpoint = true
 
-    const awaitedParams = await args.params
-
     const response = await handleEndpoints({
       config,
-      path: awaitedParams
-        ? `${awaitedConfig.routes.api}/${awaitedParams.slug.join('/')}`
-        : undefined,
+      path: params._splat ? `${awaitedConfig.routes.api}/${params._splat}` : undefined,
       request,
     })
 

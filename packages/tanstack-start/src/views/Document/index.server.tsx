@@ -21,14 +21,16 @@ import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerCompo
 import { handleLivePreview, handlePreview } from '@payloadcms/ui/rsc'
 import { isEditing as getIsEditing } from '@payloadcms/ui/shared'
 import { buildFormState } from '@payloadcms/ui/utilities/buildFormState'
-import { notFound, redirect } from 'next/navigation.js'
+import { isRedirect, notFound, redirect } from '@tanstack/react-router'
 import { isolateObjectProperty, logError } from 'payload'
 import { formatAdminURL, formatApiURL, hasAutosaveEnabled, hasDraftsEnabled } from 'payload/shared'
 
+import type { DocumentViewKey } from './getDocumentView.js'
 import type { GenerateEditViewMetadata } from './getMetaBySegment.js'
 
 import { DocumentHeader } from '../../elements/DocumentHeader/index.js'
 import { getPreferences } from '../../utilities/getPreferences.js'
+import { parseRouteSegments } from '../../utilities/parseRouteSegments.js'
 import { NotFoundView } from '../NotFound/index.js'
 import { getDocPreferences } from './getDocPreferences.js'
 import { getDocumentData } from './getDocumentData.js'
@@ -100,7 +102,7 @@ export const DocumentViewLoader_ = async ({
     visibleEntities,
   } = initPageResult
 
-  const segments = Array.isArray(params?.segments) ? params.segments : []
+  const segments = parseRouteSegments(params)
   const collectionSlug = collectionConfig?.slug || undefined
   const globalSlug = globalConfig?.slug || undefined
   let isEditing = getIsEditing({ id: idFromArgs, collectionSlug, globalSlug })
@@ -128,7 +130,7 @@ export const DocumentViewLoader_ = async ({
         path: `/collections/${collectionSlug}?notFound=${encodeURIComponent(idFromArgs)}`,
         serverURL,
       })
-      redirect(redirectURL)
+      redirect({ throw: true, to: redirectURL })
     } else {
       // For globals or other cases, keep the 404 behavior
       throw new Error('not-found')
@@ -281,7 +283,8 @@ export const DocumentViewLoader_ = async ({
     serverURL,
   })
 
-  let View: ViewToRender = null
+  // let View: ViewToRender = null
+  let viewKey: DocumentViewKey = null
 
   let showHeader = true
 
@@ -295,10 +298,11 @@ export const DocumentViewLoader_ = async ({
         : null
 
   if (RootViewOverride) {
-    View = RootViewOverride
+    // TODO: Implement RootViewOverride
+    // View = RootViewOverride
     showHeader = false
   } else {
-    ;({ View } = getDocumentView({
+    ;({ viewKey } = getDocumentView({
       collectionConfig,
       config,
       docPermissions,
@@ -307,8 +311,12 @@ export const DocumentViewLoader_ = async ({
     }))
   }
 
-  if (!View) {
-    View = NotFoundView
+  // if (!View) {
+  //   View = NotFoundView
+  // }
+
+  if (!viewKey) {
+    viewKey = 'not-found'
   }
 
   /**
@@ -345,7 +353,7 @@ export const DocumentViewLoader_ = async ({
           serverURL,
         })
 
-        redirect(redirectURL)
+        redirect({ throw: true, to: redirectURL })
       }
     } else {
       throw new Error('not-found')
@@ -363,13 +371,6 @@ export const DocumentViewLoader_ = async ({
 
   // Extract Description from documentSlots to pass to DocumentHeader
   const { Description } = documentSlots
-
-  const clientProps: DocumentViewClientProps = {
-    formState,
-    ...documentSlots,
-    documentSubViewType,
-    viewType,
-  }
 
   const { isLivePreviewEnabled, livePreviewConfig, livePreviewURL } = await handleLivePreview({
     collectionSlug,
@@ -398,12 +399,13 @@ export const DocumentViewLoader_ = async ({
     data: doc,
     disableActions: disableActions ?? false,
     docPermissions,
+    documentSubViewType,
     globalSlug: globalConfig?.slug,
     hasPublishedDoc,
     hasPublishPermission,
     hasSavePermission,
     initialData: doc,
-    // initialState: formState,
+    initialState: formState,
     isEditing,
     isLivePreviewEnabled: isLivePreviewEnabled && operation !== 'create',
     isLivePreviewing: Boolean(
@@ -425,6 +427,8 @@ export const DocumentViewLoader_ = async ({
     unpublishedVersionCount,
     url: livePreviewURL,
     versionCount,
+    viewKey,
+    viewType,
   }
 }
 
@@ -434,14 +438,15 @@ export async function DocumentViewLoader(props: AdminViewServerProps) {
   try {
     return await DocumentViewLoader_(props)
   } catch (error) {
-    if (error?.message === 'NEXT_REDIRECT') {
+    if (isRedirect(error)) {
+      // eslint-disable-next-line @typescript-eslint/only-throw-error
       throw error
     }
 
     logError({ err: error, payload: props.initPageResult.req.payload })
 
     if (error.message === 'not-found') {
-      notFound()
+      notFound({ throw: true })
     }
   }
 }

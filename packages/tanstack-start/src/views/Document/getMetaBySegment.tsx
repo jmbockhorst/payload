@@ -4,6 +4,7 @@ import type { EditConfig, SanitizedCollectionConfig, SanitizedGlobalConfig } fro
 import type { GenerateViewMetadata } from '../Root/index.js'
 
 import { getNextRequestI18n } from '../../utilities/getNextRequestI18n.js'
+import { parseRouteSegments } from '../../utilities/parseRouteSegments.js'
 import { generateAPIViewMetadata } from '../API/metadata.js'
 import { generateEditViewMetadata } from '../Edit/metadata.js'
 import { generateNotFoundViewMetadata } from '../NotFound/metadata.js'
@@ -26,7 +27,7 @@ export const getMetaBySegment: GenerateEditViewMetadata = async ({
   globalConfig,
   params,
 }) => {
-  const { segments } = params
+  const segments = parseRouteSegments(params)
 
   let fn: GenerateEditViewMetadata | null = null
 
@@ -39,7 +40,7 @@ export const getMetaBySegment: GenerateEditViewMetadata = async ({
 
   if (isCollection) {
     // `/:collection/:id`
-    if (params.segments.length === 3) {
+    if (segments.length === 3) {
       fn = generateEditViewMetadata
     }
 
@@ -49,8 +50,8 @@ export const getMetaBySegment: GenerateEditViewMetadata = async ({
     }
 
     // `/:collection/:id/:view`
-    if (params.segments.length === 4) {
-      switch (params.segments[3]) {
+    if (segments.length === 4) {
+      switch (segments[3]) {
         case 'api':
           // `/:collection/:id/api`
           fn = generateAPIViewMetadata
@@ -65,8 +66,8 @@ export const getMetaBySegment: GenerateEditViewMetadata = async ({
     }
 
     // `/:collection/:id/:slug-1/:slug-2`
-    if (params.segments.length === 5) {
-      switch (params.segments[3]) {
+    if (segments.length === 5) {
+      switch (segments[3]) {
         case 'versions':
           // `/:collection/:id/versions/:version`
           fn = generateVersionViewMetadata
@@ -98,13 +99,13 @@ export const getMetaBySegment: GenerateEditViewMetadata = async ({
 
   if (isGlobal) {
     // `/:global`
-    if (params.segments?.length === 2) {
+    if (segments?.length === 2) {
       fn = generateEditViewMetadata
     }
 
     // `/:global/:view`
-    if (params.segments?.length === 3) {
-      switch (params.segments[2]) {
+    if (segments?.length === 3) {
+      switch (segments[2]) {
         case 'api':
           // `/:global/api`
           fn = generateAPIViewMetadata
@@ -119,7 +120,7 @@ export const getMetaBySegment: GenerateEditViewMetadata = async ({
     }
 
     // `/:global/versions/:version`
-    if (params.segments?.length === 4 && params.segments[2] === 'versions') {
+    if (segments?.length === 4 && segments[2] === 'versions') {
       fn = generateVersionViewMetadata
     }
   }

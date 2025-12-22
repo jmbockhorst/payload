@@ -4,15 +4,16 @@ import { formatAdminURL } from 'payload/shared'
 import React from 'react'
 
 import { Logo } from '../../elements/Logo/index.js'
-import { ToastAndRedirect } from './index.client.js'
+import { parseRouteSegments } from '../../utilities/parseRouteSegments.js'
 import './index.scss'
+import { ToastAndRedirect } from './index.client.js'
 
 export const verifyBaseClass = 'verify'
 
 export async function Verify({ initPageResult, params, searchParams }: AdminViewServerProps) {
   // /:collectionSlug/verify/:token
 
-  const [collectionSlug, verify, token] = params.segments
+  const [collectionSlug, verify, token] = parseRouteSegments(params)
   const { locale, permissions, req } = initPageResult
 
   const {

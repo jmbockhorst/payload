@@ -13,5 +13,6 @@
 // export { NotFoundPage } from '../views/NotFound/index.js'
 
 export { RootLayoutLoader } from '../layouts/Root/index.server.js'
+export { handleServerFunctions } from '../utilities/handleServerFunctions.js'
 export { RootPageLoader } from '../views/Root/index.server.js'
 // export { generatePageMetadata } from '../views/Root/metadata.js'
