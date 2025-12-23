@@ -48,6 +48,7 @@ type RootParams = {
   }
 }
 
+export type RootPageLoaderData = Awaited<ReturnType<typeof RootPageLoader>>
 export const RootPageLoader = async ({
   config: configPromise,
   importMap,
@@ -118,7 +119,7 @@ export const RootPageLoader = async ({
   }
 
   if ((isCollectionRoute && !collectionConfig) || (isGlobalRoute && !globalConfig)) {
-    return notFound()
+    notFound({ throw: true })
   }
 
   const queryString = `${qs.stringify(searchParams ?? {}, { addQueryPrefix: true })}`
@@ -340,12 +341,12 @@ export const RootPageLoader = async ({
   ])
 
   return {
-    clientConfig,
+    // clientConfig,
     templateClassName,
-    templateLoaderData,
+    // templateLoaderData,
     templateType,
     viewKey: DefaultView.viewKey,
-    viewLoaderData,
+    // viewLoaderData,
     visibleEntities,
   }
 }

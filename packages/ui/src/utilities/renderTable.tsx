@@ -112,8 +112,6 @@ export const getTableData = ({
   useAsTitle: CollectionConfig['admin']['useAsTitle']
   viewType?: ViewTypes
 }) => {
-  // Ensure that columns passed as args comply with the field config, i.e. `hidden`, `disableListColumn`, etc.
-
   let columnState: Column[]
   let clientFields: ClientField[] = clientCollectionConfig?.fields || []
   let serverFields: Field[] = collectionConfig?.fields || []
@@ -159,6 +157,10 @@ export const getTableData = ({
       }
     }
   }
+
+  return { clientCollectionConfig, clientFields, columns, data, fieldPermissions }
+
+  // Ensure that columns passed as args comply with the field config, i.e. `hidden`, `disableListColumn`, etc.
 
   const sharedArgs: Pick<
     BuildColumnStateArgs,
@@ -206,29 +208,29 @@ export const getTableData = ({
 
   const columnsToUse = [...columnState]
 
-  if (renderRowTypes) {
-    columnsToUse.unshift({
-      accessor: 'collection',
-      active: true,
-      field: {
-        admin: {
-          disabled: true,
-        },
-        hidden: true,
-      },
-      Heading: i18n.t('version:type'),
-      renderedCells: (data?.docs || []).map((doc, i) => (
-        <Pill key={i} size="small">
-          {getTranslation(
-            collections
-              ? payload.collections[doc.relationTo].config.labels.singular
-              : clientCollectionConfig.labels.singular,
-            i18n,
-          )}
-        </Pill>
-      )),
-    } as Column)
-  }
+  // if (renderRowTypes) {
+  //   columnsToUse.unshift({
+  //     accessor: 'collection',
+  //     active: true,
+  //     field: {
+  //       admin: {
+  //         disabled: true,
+  //       },
+  //       hidden: true,
+  //     },
+  //     Heading: i18n.t('version:type'),
+  //     renderedCells: (data?.docs || []).map((doc, i) => (
+  //       <Pill key={i} size="small">
+  //         {getTranslation(
+  //           collections
+  //             ? payload.collections[doc.relationTo].config.labels.singular
+  //             : clientCollectionConfig.labels.singular,
+  //           i18n,
+  //         )}
+  //       </Pill>
+  //     )),
+  //   } as Column)
+  // }
 
   if (enableRowSelections) {
     columnsToUse.unshift({
@@ -240,7 +242,7 @@ export const getTableData = ({
         },
         hidden: true,
       },
-      Heading: <SelectAll />,
+      // Heading: <SelectAll />,
       renderedCells: (data?.docs || []).map((_, i) => (
         <SelectRow key={i} rowData={data?.docs[i]} />
       )),
@@ -252,7 +254,7 @@ export const getTableData = ({
       columnState,
       table: {
         collection: clientCollectionConfig,
-        // columns: columnsToUse,
+        columns: columnsToUse,
         data,
         groupByFieldPath,
         groupByValue,
@@ -268,7 +270,7 @@ export const getTableData = ({
     return {
       columnState,
       table: {
-        // columns: columnsToUse,
+        columns: columnsToUse,
         data: data?.docs || [],
         key,
         tableAppearance,
@@ -276,25 +278,25 @@ export const getTableData = ({
     }
   }
 
-  columnsToUse.unshift({
-    accessor: '_dragHandle',
-    active: true,
-    field: {
-      admin: {
-        disabled: true,
-      },
-      hidden: true,
-    },
-    Heading: <SortHeader />,
-    renderedCells: (data?.docs || []).map((_, i) => <SortRow key={i} />),
-  } as Column)
+  // columnsToUse.unshift({
+  //   accessor: '_dragHandle',
+  //   active: true,
+  //   field: {
+  //     admin: {
+  //       disabled: true,
+  //     },
+  //     hidden: true,
+  //   },
+  //   Heading: <SortHeader />,
+  //   renderedCells: (data?.docs || []).map((_, i) => <SortRow key={i} />),
+  // } as Column)
 
   return {
     columnState,
     table: {
       appearance: tableAppearance,
       collection: clientCollectionConfig,
-      // columns: columnsToUse,
+      columns: columnsToUse,
       data: data?.docs || [],
       ordered: true,
     },

@@ -208,7 +208,7 @@ export const renderListView = async (args: RenderListViewArgs) => {
       }
     }
 
-    let table: any = null
+    let tableData: any = null
     let columnState: Column[] = []
     let data: PaginatedDocs = {
       // no results default
@@ -297,7 +297,7 @@ export const renderListView = async (args: RenderListViewArgs) => {
           data,
           req,
         })
-        ;({ columnState, table } = getTableData({
+        tableData = getTableData({
           clientCollectionConfig,
           collectionConfig,
           columns,
@@ -313,7 +313,7 @@ export const renderListView = async (args: RenderListViewArgs) => {
           req,
           useAsTitle: collectionConfig.admin.useAsTitle,
           viewType,
-        }))
+        })
       }
     } catch (err) {
       if (err.name !== 'QueryError') {
@@ -406,7 +406,7 @@ export const renderListView = async (args: RenderListViewArgs) => {
       queryPresetPermissions,
       // renderedFilters,
       resolvedFilterOptions,
-      table,
+      tableData,
       viewType,
     }
   }

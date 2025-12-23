@@ -22,6 +22,7 @@ type Props = {
   CustomAvatar?: React.ReactNode
   CustomIcon?: React.ReactNode
 }
+
 export function AppHeader({ CustomAvatar, CustomIcon }: Props) {
   const { t } = useTranslation()
 

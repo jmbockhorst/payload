@@ -16,6 +16,7 @@ import { ProgressBar, RootProvider } from '@payloadcms/ui'
 import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig'
 import { cookies as nextCookies } from 'next/headers.js'
 import { applyLocaleFiltering } from 'payload/shared'
+import { serialize } from 'seroval'
 
 import { getNavPrefs } from '../../elements/Nav/getNavPrefs.js'
 import { getRequestTheme } from '../../utilities/getRequestTheme.js'
@@ -28,6 +29,7 @@ export const metadata = {
   title: 'Next.js',
 }
 
+export type RootLayoutLoaderData = Awaited<ReturnType<typeof RootLayoutLoader>>
 export const RootLayoutLoader = async ({
   config: configPromise,
   importMap,
@@ -92,8 +94,28 @@ export const RootLayoutLoader = async ({
 
   await applyLocaleFiltering({ clientConfig, config, req })
 
+  const ser = (obj, parentPath: string = '') => {
+    if (Array.isArray(obj)) {
+      return obj.map((o, index) => ser(o, `${parentPath}.${index}`))
+    }
+
+    if (typeof obj === 'object' && obj !== null) {
+      for (const key in obj) {
+        if (obj[key] !== undefined) {
+          try {
+            obj[key] = ser(obj[key], `${parentPath}.${key}`)
+          } catch (error) {
+            console.error(parentPath + '.' + key, error)
+          }
+        }
+      }
+    }
+  }
+
+  ser(clientConfig)
+
   return {
-    clientConfig,
+    // clientConfig,
     dateFNSKey: req.i18n.dateFNSKey,
     fallbackLang: config.i18n.fallbackLanguage,
     isNavOpen: navPrefs?.open ?? true,

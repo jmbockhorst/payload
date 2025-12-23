@@ -1,23 +1,285 @@
 'use client'
 
-import type { Column } from 'payload'
+import type { I18nClient } from '@payloadcms/translations'
+import type {
+  ClientCollectionConfig,
+  ClientConfig,
+  ClientField,
+  CollectionConfig,
+  Column,
+  ColumnPreference,
+  Field,
+  ListQuery,
+  PaginatedDocs,
+  Payload,
+  PayloadRequest,
+  SanitizedCollectionConfig,
+  SanitizedFieldsPermissions,
+  ViewTypes,
+} from 'payload'
 
-import React from 'react'
+import { getTranslation } from '@payloadcms/translations'
 
 import './index.scss'
-import { BaseTable } from './BaseTable.js'
 
-const baseClass = 'table'
+import { fieldAffectsData } from 'payload/shared'
+import React from 'react'
+
+import type { BuildColumnStateArgs } from '../../providers/TableColumns/buildColumnState/index.js'
+
+import { SelectionProvider } from '../../providers/Selection/index.js'
+import { filterFieldsWithPermissions } from '../../providers/TableColumns/buildColumnState/filterFieldsWithPermissions.js'
+import { buildColumnState } from '../../providers/TableColumns/buildColumnState/index.js'
+import { GroupByHeader } from '../../views/List/GroupByHeader/index.js'
+import { GroupByPageControls } from '../PageControls/GroupByPageControls.js'
+import { Pill } from '../Pill/index.js'
+import { SelectAll } from '../SelectAll/index.js'
+import { SelectRow } from '../SelectRow/index.js'
+import { SortHeader } from '../SortHeader/index.js'
+import { SortRow } from '../SortRow/index.js'
+import { BaseTable } from './BaseTable.js'
+import { OrderableTable } from './OrderableTable.js'
 
 export type Props = {
-  readonly appearance?: 'condensed' | 'default'
-  readonly BeforeTable?: React.ReactNode
-  readonly columns?: Column[]
-  readonly data: Record<string, unknown>[]
+  clientCollectionConfig?: ClientCollectionConfig
+  clientConfig?: ClientConfig
+  collectionConfig?: SanitizedCollectionConfig
+  collections?: string[]
+  columns: ColumnPreference[]
+  customCellProps?: Record<string, unknown>
+  data?: PaginatedDocs | undefined
+  drawerSlug?: string
+  enableRowSelections: boolean
+  fieldPermissions?: SanitizedFieldsPermissions
+  groupByFieldPath?: string
+  groupByValue?: string
+  heading?: string
+  i18n: I18nClient
+  key?: string
+  orderableFieldName: string
+  payload: Payload
+  query?: ListQuery
+  renderRowTypes?: boolean
+  req?: PayloadRequest
+  tableAppearance?: 'condensed' | 'default'
+  useAsTitle: CollectionConfig['admin']['useAsTitle']
+  viewType?: ViewTypes
 }
 
-export const Table: React.FC<Props> = ({ appearance, BeforeTable, columns, data }) => {
+export const Table: React.FC<Props> = ({
+  clientCollectionConfig,
+  clientConfig,
+  collectionConfig,
+  collections,
+  columns,
+  customCellProps,
+  data,
+  enableRowSelections,
+  fieldPermissions,
+  groupByFieldPath,
+  groupByValue,
+  heading,
+  i18n,
+  key = 'table',
+  orderableFieldName,
+  payload,
+  query,
+  renderRowTypes,
+  req,
+  tableAppearance,
+  useAsTitle,
+  viewType,
+}) => {
+  // Ensure that columns passed as args comply with the field config, i.e. `hidden`, `disableListColumn`, etc.
+
+  let columnState: Column[]
+  let clientFields: ClientField[] = clientCollectionConfig?.fields || []
+  let serverFields: Field[] = collectionConfig?.fields || []
+  const isPolymorphic = collections
+
+  const isGroupingBy = Boolean(collectionConfig?.admin?.groupBy && query?.groupBy)
+
+  if (isPolymorphic) {
+    clientFields = []
+    serverFields = []
+
+    for (const collection of collections) {
+      const clientCollectionConfig = clientConfig.collections.find(
+        (each) => each.slug === collection,
+      )
+
+      for (const field of filterFieldsWithPermissions({
+        fieldPermissions,
+        fields: clientCollectionConfig.fields,
+      })) {
+        if (fieldAffectsData(field)) {
+          if (clientFields.some((each) => fieldAffectsData(each) && each.name === field.name)) {
+            continue
+          }
+        }
+
+        clientFields.push(field)
+      }
+
+      const serverCollectionConfig = payload.collections[collection].config
+
+      for (const field of filterFieldsWithPermissions<Field>({
+        fieldPermissions,
+        fields: serverCollectionConfig.fields,
+      })) {
+        if (fieldAffectsData(field)) {
+          if (serverFields.some((each) => fieldAffectsData(each) && each.name === field.name)) {
+            continue
+          }
+        }
+
+        serverFields.push(field)
+      }
+    }
+  }
+
+  const sharedArgs: Pick<
+    BuildColumnStateArgs,
+    | 'clientFields'
+    | 'columns'
+    | 'customCellProps'
+    | 'enableRowSelections'
+    | 'fieldPermissions'
+    | 'i18n'
+    | 'payload'
+    | 'req'
+    | 'serverFields'
+    | 'useAsTitle'
+    | 'viewType'
+  > = {
+    clientFields,
+    columns,
+    enableRowSelections,
+    fieldPermissions,
+    i18n,
+    // sortColumnProps,
+    customCellProps,
+    payload,
+    req,
+    serverFields,
+    useAsTitle,
+    viewType,
+  }
+
+  if (isPolymorphic) {
+    columnState = buildColumnState({
+      ...sharedArgs,
+      collectionSlug: undefined,
+      dataType: 'polymorphic',
+      docs: data?.docs || [],
+    })
+  } else {
+    columnState = buildColumnState({
+      ...sharedArgs,
+      collectionSlug: clientCollectionConfig.slug,
+      dataType: 'monomorphic',
+      docs: data?.docs || [],
+    })
+  }
+
+  const columnsToUse = [...columnState]
+
+  if (renderRowTypes) {
+    columnsToUse.unshift({
+      accessor: 'collection',
+      active: true,
+      field: {
+        admin: {
+          disabled: true,
+        },
+        hidden: true,
+      },
+      Heading: i18n.t('version:type'),
+      renderedCells: (data?.docs || []).map((doc, i) => (
+        <Pill key={i} size="small">
+          {getTranslation(
+            collections
+              ? payload.collections[doc.relationTo].config.labels.singular
+              : clientCollectionConfig.labels.singular,
+            i18n,
+          )}
+        </Pill>
+      )),
+    } as Column)
+  }
+
+  if (enableRowSelections) {
+    columnsToUse.unshift({
+      accessor: '_select',
+      active: true,
+      field: {
+        admin: {
+          disabled: true,
+        },
+        hidden: true,
+      },
+      Heading: <SelectAll />,
+      renderedCells: (data?.docs || []).map((_, i) => (
+        <SelectRow key={i} rowData={data?.docs[i]} />
+      )),
+    } as Column)
+  }
+
+  if (isGroupingBy) {
+    return (
+      <div
+        className={['table-wrap', groupByValue !== undefined && `table-wrap--group-by`]
+          .filter(Boolean)
+          .join(' ')}
+        key={key}
+      >
+        <SelectionProvider docs={data?.docs || []} totalDocs={data?.totalDocs || 0}>
+          <GroupByHeader
+            collectionConfig={clientCollectionConfig}
+            groupByFieldPath={groupByFieldPath}
+            groupByValue={groupByValue}
+            heading={heading}
+          />
+          <BaseTable appearance={tableAppearance} columns={columnsToUse} data={data?.docs || []} />
+          <GroupByPageControls
+            collectionConfig={clientCollectionConfig}
+            data={data}
+            groupByValue={groupByValue}
+          />
+        </SelectionProvider>
+      </div>
+    )
+  }
+
+  if (!orderableFieldName) {
+    return (
+      <div className="table-wrap" key={key}>
+        <BaseTable appearance={tableAppearance} columns={columnsToUse} data={data?.docs || []} />
+      </div>
+    )
+  }
+
+  columnsToUse.unshift({
+    accessor: '_dragHandle',
+    active: true,
+    field: {
+      admin: {
+        disabled: true,
+      },
+      hidden: true,
+    },
+    Heading: <SortHeader />,
+    renderedCells: (data?.docs || []).map((_, i) => <SortRow key={i} />),
+  } as Column)
+
   return (
-    <BaseTable appearance={appearance} BeforeTable={BeforeTable} columns={columns} data={data} />
+    <div className="table-wrap" key={key}>
+      <OrderableTable
+        appearance={tableAppearance}
+        collection={clientCollectionConfig}
+        columns={columnsToUse}
+        data={data?.docs || []}
+      />
+    </div>
   )
 }

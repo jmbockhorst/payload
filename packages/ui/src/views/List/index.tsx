@@ -3,7 +3,6 @@
 import type { ListViewClientProps } from 'payload'
 
 import { getTranslation } from '@payloadcms/translations'
-import { Table } from '@payloadcms/ui'
 import { formatAdminURL, formatFilesize } from 'payload/shared'
 import React, { Fragment, useEffect } from 'react'
 
@@ -18,6 +17,7 @@ import { RenderCustomComponent } from '../../elements/RenderCustomComponent/inde
 import { SelectMany } from '../../elements/SelectMany/index.js'
 import { useStepNav } from '../../elements/StepNav/index.js'
 import { StickyToolbar } from '../../elements/StickyToolbar/index.js'
+import { Table } from '../../elements/Table/index.js'
 import { RelationshipProvider } from '../../elements/Table/RelationshipProvider/index.js'
 import { ViewDescription } from '../../elements/ViewDescription/index.js'
 import { useControllableState } from '../../hooks/useControllableState.js'
@@ -27,8 +27,8 @@ import { useRouter } from '../../providers/Router/index.js'
 import { SelectionProvider } from '../../providers/Selection/index.js'
 import { TableColumnsProvider } from '../../providers/TableColumns/index.js'
 import { useTranslation } from '../../providers/Translation/index.js'
-import { useWindowInfo } from '../../providers/WindowInfo/index.js'
 import './index.scss'
+import { useWindowInfo } from '../../providers/WindowInfo/index.js'
 import { ListSelection } from '../../views/List/ListSelection/index.js'
 import { CollectionListHeader } from './ListHeader/index.js'
 
@@ -56,7 +56,7 @@ export function DefaultListView(props: ListViewClientProps) {
     queryPresetPermissions,
     renderedFilters,
     resolvedFilterOptions,
-    table,
+    tableData,
     viewType,
   } = props
 
@@ -210,7 +210,7 @@ export function DefaultListView(props: ListViewClientProps) {
               {docs?.length > 0 && (
                 <div className={`${baseClass}__tables`}>
                   <RelationshipProvider>
-                    <Table {...table} />
+                    <Table {...tableData} />
                   </RelationshipProvider>
                 </div>
               )}

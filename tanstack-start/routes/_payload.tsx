@@ -1,7 +1,7 @@
 import type { ServerFunctionClient } from 'payload'
 
 import config from '@payload-config'
-import { RootLayout } from '@payloadcms/tanstack-start/layouts'
+import { RootLayout, RootLayoutHead } from '@payloadcms/tanstack-start/layouts'
 import { handleServerFunctions, RootLayoutLoader } from '@payloadcms/tanstack-start/views'
 import { createFileRoute } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
@@ -23,6 +23,11 @@ const serverFunction: ServerFunctionClient = createServerFn({ method: 'POST' }).
 )
 
 export const Route = createFileRoute('/_payload')({
-  ...RootLayout({ serverFunction }),
+  component: RootLayoutComponent,
+  head: RootLayoutHead,
   loader: async () => await loader(),
 })
+
+function RootLayoutComponent() {
+  return RootLayout({ loaderData: Route.useLoaderData(), serverFunction })
+}

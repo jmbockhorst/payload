@@ -1,4 +1,4 @@
-import { createFileRoute, useParams } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 // /* THIS FILE WAS GENERATED AUTOMATICALLY BY PAYLOAD. */
 // /* DO NOT MODIFY IT BECAUSE IT COULD BE REWRITTEN AT ANY TIME. */
 // import type { Metadata } from 'next'
@@ -29,11 +29,20 @@ import { createServerFn, createServerOnlyFn } from '@tanstack/react-start'
 
 const rootPageLoader = createServerFn({ method: 'GET' })
   .inputValidator((data: { params: { _splat?: string | undefined } }) => data)
-  .handler(async ({ data: { params } }) => {
-    return RootPageLoader({ config, importMap: {}, params, searchParams: {} })
-  })
+  .handler(({ data: { params } }) =>
+    RootPageLoader({
+      config,
+      importMap: {},
+      params,
+      searchParams: {},
+    }),
+  )
 
 export const Route = createFileRoute('/_payload/admin/$')({
-  component: RootPage,
+  component: RootPageComponent,
   loader: ({ params }) => rootPageLoader({ data: { params } }),
 })
+
+function RootPageComponent() {
+  return RootPage({ loaderData: Route.useLoaderData() })
+}

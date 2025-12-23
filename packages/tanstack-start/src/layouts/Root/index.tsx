@@ -29,7 +29,7 @@ import { HeadContent, Outlet, RouteOptions, Scripts, useLoaderData } from '@tans
 // import { NestProviders } from './NestProviders.js'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 
-import type { RootLayoutLoader } from './index.server.js'
+import type { RootLayoutLoaderData } from './index.server.js'
 
 import { RouterProvider } from './RouterProvider.js'
 
@@ -38,8 +38,8 @@ export const metadata = {
   title: 'Next.js',
 }
 
-export const RootLayout_ = ({ serverFunction }: { serverFunction: ServerFunctionClient }) => {
-  const {
+export const RootLayout = ({
+  loaderData: {
     clientConfig,
     dateFNSKey,
     fallbackLang,
@@ -51,8 +51,12 @@ export const RootLayout_ = ({ serverFunction }: { serverFunction: ServerFunction
     theme,
     translations,
     user,
-  } = useLoaderData({ strict: false }) as unknown as Awaited<ReturnType<typeof RootLayoutLoader>>
-
+  },
+  serverFunction,
+}: {
+  loaderData: RootLayoutLoaderData
+  serverFunction: ServerFunctionClient
+}) => {
   return (
     <html lang="en">
       <head>
@@ -105,11 +109,8 @@ export const RootLayout_ = ({ serverFunction }: { serverFunction: ServerFunction
   )
 }
 
-export const RootLayout = ({ serverFunction }: { serverFunction: ServerFunctionClient }) => ({
-  component: () => <RootLayout_ serverFunction={serverFunction} />,
-  head: () => ({
-    links: [{ href: appCss, rel: 'stylesheet' }],
-  }),
+export const RootLayoutHead = () => ({
+  links: [{ href: appCss, rel: 'stylesheet' }],
 })
 
 // export const RootLayout_ = async ({

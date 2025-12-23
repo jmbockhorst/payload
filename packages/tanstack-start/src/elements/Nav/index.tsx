@@ -17,9 +17,9 @@ import { useLocation } from '@tanstack/react-router'
 import { formatAdminURL } from 'payload/shared'
 import React, { Fragment } from 'react'
 
+import './index.scss'
 import { NavHamburger } from './NavHamburger/index.js'
 import { NavWrapper } from './NavWrapper/index.js'
-import './index.scss'
 import { SettingsMenuButton } from './SettingsMenuButton/index.js'
 
 const baseClass = 'nav'

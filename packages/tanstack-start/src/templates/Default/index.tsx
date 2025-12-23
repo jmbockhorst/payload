@@ -1,12 +1,3 @@
-import type {
-  CustomComponent,
-  DocumentSubViewTypes,
-  PayloadRequest,
-  ServerProps,
-  ViewTypes,
-  VisibleEntities,
-} from 'payload'
-
 import {
   ActionsProvider,
   AppHeader,
@@ -15,12 +6,18 @@ import {
   NavToggler,
 } from '@payloadcms/ui'
 import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent'
-
-import './index.scss'
-
+import {
+  type CustomComponent,
+  type DocumentSubViewTypes,
+  type PayloadRequest,
+  type ServerProps,
+  type ViewTypes,
+  type VisibleEntities,
+} from 'payload'
 import React from 'react'
 
 import { DefaultNav } from '../../elements/Nav/index.js'
+import './index.scss'
 import { NavHamburger } from './NavHamburger/index.js'
 import { Wrapper } from './Wrapper/index.js'
 

@@ -19,14 +19,14 @@ import { applyLocaleFiltering, formatAdminURL } from 'payload/shared'
 // import React from 'react'
 
 import { PageConfigProvider } from '@payloadcms/ui'
-import { useLoaderData } from '@tanstack/react-router'
+
+import type { RootPageLoaderData } from './index.server.js'
 
 import { DefaultTemplate } from '../../templates/Default/index.js'
 import { MinimalTemplate } from '../../templates/Minimal/index.js'
 import { DashboardView } from '../Dashboard/index.js'
 import { DocumentView } from '../Document/index.js'
 import { ListView } from '../List/index.js'
-import { type RootPageLoader } from './index.server.js'
 
 // import { getPreferences } from '../../utilities/getPreferences.js'
 // import { getVisibleEntities } from '../../utilities/getVisibleEntities.js'
@@ -43,8 +43,8 @@ import { type RootPageLoader } from './index.server.js'
 //   params?: { [key: string]: string | string[] }
 // }) => Promise<Metadata>
 
-export const RootPage = () => {
-  const {
+export const RootPage = ({
+  loaderData: {
     clientConfig,
     templateClassName,
     templateLoaderData,
@@ -52,10 +52,10 @@ export const RootPage = () => {
     viewKey,
     viewLoaderData,
     visibleEntities,
-  } = useLoaderData({
-    strict: false,
-  }) as unknown as Awaited<ReturnType<typeof RootPageLoader>>
-
+  },
+}: {
+  loaderData: RootPageLoaderData
+}) => {
   const views = {
     collectionList: ListView,
     dashboard: DashboardView,

@@ -225,5 +225,8 @@
       "react-dom": "$react-dom",
       "typescript": "$typescript"
     }
+  },
+  "dependencies": {
+    "seroval": "1.4.1"
   }
 }

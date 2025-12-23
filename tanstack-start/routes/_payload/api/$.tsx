@@ -21,6 +21,7 @@ export const Route = createFileRoute('/_payload/api/$')({
       GET,
       OPTIONS,
       PATCH,
+      POST,
     },
   },
 })

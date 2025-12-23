@@ -10,7 +10,7 @@ import type {
   ViewTypes,
 } from 'payload'
 
-import { MissingEditorProp } from 'payload'
+// import { MissingEditorProp } from 'payload'
 import { formatAdminURL } from 'payload/shared'
 
 import { RenderCustomComponent } from '../../../elements/RenderCustomComponent/index.js'
@@ -143,27 +143,27 @@ export function renderCell({
     rowData: doc,
   }
 
-  const cellServerProps: DefaultServerCellComponentProps = {
-    cellData: cellClientProps.cellData,
-    className: baseCellClientProps.className,
-    collectionConfig: payload.collections[collectionSlug].config,
-    collectionSlug,
-    columnIndex,
-    customCellProps: baseCellClientProps.customCellProps,
-    field: serverField,
-    i18n,
-    link: shouldLink,
-    linkURL: customLinkURL,
-    onClick: baseCellClientProps.onClick,
-    payload,
-    rowData: doc,
-  }
+  // const cellServerProps: DefaultServerCellComponentProps = {
+  //   cellData: cellClientProps.cellData,
+  //   className: baseCellClientProps.className,
+  //   collectionConfig: payload.collections[collectionSlug].config,
+  //   collectionSlug,
+  //   columnIndex,
+  //   customCellProps: baseCellClientProps.customCellProps,
+  //   field: serverField,
+  //   i18n,
+  //   link: shouldLink,
+  //   linkURL: customLinkURL,
+  //   onClick: baseCellClientProps.onClick,
+  //   payload,
+  //   rowData: doc,
+  // }
 
   let CustomCell = null
 
   if (serverField?.type === 'richText') {
     if (!serverField?.editor) {
-      throw new MissingEditorProp(serverField) // while we allow disabling editor functionality, you should not have any richText fields defined if you do not have an editor
+      // throw new MissingEditorProp(serverField) // while we allow disabling editor functionality, you should not have any richText fields defined if you do not have an editor
     }
 
     if (typeof serverField?.editor === 'function') {
@@ -182,7 +182,7 @@ export function renderCell({
       clientProps: cellClientProps,
       Component: serverField.editor.CellComponent,
       importMap: payload.importMap,
-      serverProps: cellServerProps,
+      // serverProps: cellServerProps,
     })
   } else {
     const CustomCellComponent = serverField?.admin?.components?.Cell
@@ -192,7 +192,7 @@ export function renderCell({
         clientProps: cellClientProps,
         Component: CustomCellComponent,
         importMap: payload.importMap,
-        serverProps: cellServerProps,
+        // serverProps: cellServerProps,
       })
     } else if (
       cellClientProps.cellData &&
@@ -212,7 +212,7 @@ export function renderCell({
           clientProps: cellClientProps,
           Component: CustomCellComponent,
           importMap: payload.importMap,
-          serverProps: cellServerProps,
+          // serverProps: cellServerProps,
         })
       } else {
         CustomCell = undefined
