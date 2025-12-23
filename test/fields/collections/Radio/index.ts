@@ -43,7 +43,8 @@ const RadioFields: CollectionConfig = {
           value: 'two',
         },
         {
-          label: CustomJSXLabel,
+          // label: CustomJSXLabel,
+          label: 'Value Three',
           value: 'three',
         },
       ],

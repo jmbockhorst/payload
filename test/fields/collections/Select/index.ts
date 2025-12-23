@@ -238,7 +238,8 @@ const SelectFields: CollectionConfig = {
           value: 'two',
         },
         {
-          label: CustomJSXLabel,
+          // label: CustomJSXLabel,
+          label: 'Value Three',
           value: 'three',
         },
       ],

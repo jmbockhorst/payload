@@ -341,12 +341,12 @@ export const RootPageLoader = async ({
   ])
 
   return {
-    // clientConfig,
+    clientConfig,
     templateClassName,
-    // templateLoaderData,
+    templateLoaderData,
     templateType,
     viewKey: DefaultView.viewKey,
-    // viewLoaderData,
+    viewLoaderData,
     visibleEntities,
   }
 }
