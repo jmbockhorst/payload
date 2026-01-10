@@ -231,7 +231,12 @@ export const RootPageLoader = async ({
     redirect({ throw: true, to: adminRoute })
   }
 
-  if (!DefaultView?.Component && !DefaultView?.payloadComponent && !dbHasUser) {
+  if (
+    !DefaultView?.Component &&
+    !DefaultView?.payloadComponent &&
+    !DefaultView?.loader &&
+    !dbHasUser
+  ) {
     redirect({ throw: true, to: adminRoute })
   }
 

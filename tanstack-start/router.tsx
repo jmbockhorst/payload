@@ -1,5 +1,9 @@
 // src/router.tsx
-import { createRouter } from '@tanstack/react-router'
+import type { AnySerializationAdapter } from '@tanstack/react-router'
+import type { Plugin } from 'seroval'
+
+import { createRouter, createSerializationAdapter } from '@tanstack/react-router'
+
 import { routeTree } from './routeTree.gen'
 
 export function getRouter() {
@@ -7,6 +11,8 @@ export function getRouter() {
     routeTree,
     scrollRestoration: true,
   })
+
+  // router.options.serializationAdapters = [ReactComponentSerializationPlugin]
 
   return router
 }

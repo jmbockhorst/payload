@@ -1,93 +1,142 @@
+import type { FormProps, UserWithToken } from '@payloadcms/ui'
 import type {
-  AdminViewServerProps,
+  DocumentPreferences,
+  FormState,
+  LoginWithUsernameOptions,
   SanitizedDocumentPermissions,
-  SanitizedFieldsPermissions,
 } from 'payload'
 
-import { buildFormState } from '@payloadcms/ui/utilities/buildFormState'
-import React from 'react'
+import {
+  ConfirmPasswordField,
+  EmailAndUsernameFields,
+  Form,
+  FormSubmit,
+  PasswordField,
+  RenderFields,
+  useAuth,
+  useConfig,
+  useServerFunctions,
+  useTranslation,
+} from '@payloadcms/ui'
+import { abortAndIgnore, handleAbortRef } from '@payloadcms/ui/shared'
+import { formatApiURL } from 'payload/shared'
+import React, { useEffect } from 'react'
 
-import { getDocPreferences } from '../Document/getDocPreferences.js'
-import { getDocumentData } from '../Document/getDocumentData.js'
-import { CreateFirstUserClient } from './index.client.js'
 import './index.scss'
 
-export async function CreateFirstUserView({ initPageResult }: AdminViewServerProps) {
+export const CreateFirstUserView: React.FC<{
+  docPermissions: SanitizedDocumentPermissions
+  docPreferences: DocumentPreferences
+  initialState: FormState
+  loginWithUsername?: false | LoginWithUsernameOptions
+  userSlug: string
+}> = ({ docPermissions, docPreferences, initialState, loginWithUsername, userSlug }) => {
   const {
-    locale,
-    req,
-    req: {
-      payload: {
-        collections,
-        config: {
-          admin: { user: userSlug },
-        },
-      },
+    config: {
+      routes: { admin, api: apiRoute },
+      serverURL,
     },
-  } = initPageResult
+    getEntityConfig,
+  } = useConfig()
 
-  const collectionConfig = collections?.[userSlug]?.config
-  const { auth: authOptions } = collectionConfig
-  const loginWithUsername = authOptions.loginWithUsername
+  const { getFormState } = useServerFunctions()
 
-  // Fetch the data required for the view
-  const data = await getDocumentData({
-    collectionSlug: collectionConfig.slug,
-    locale,
-    payload: req.payload,
-    req,
-    user: req.user,
-  })
+  const { t } = useTranslation()
+  const { setUser } = useAuth()
 
-  // Get document preferences
-  const docPreferences = await getDocPreferences({
-    collectionSlug: collectionConfig.slug,
-    payload: req.payload,
-    user: req.user,
-  })
+  const abortOnChangeRef = React.useRef<AbortController>(null)
 
-  const baseFields: SanitizedFieldsPermissions = Object.fromEntries(
-    collectionConfig.fields
-      .filter((f): f is { name: string } & typeof f => 'name' in f && typeof f.name === 'string')
-      .map((f) => [f.name, { create: true, read: true, update: true }]),
+  const collectionConfig = getEntityConfig({ collectionSlug: userSlug })
+
+  const onChange: FormProps['onChange'][0] = React.useCallback(
+    async ({ formState: prevFormState, submitted }) => {
+      const controller = handleAbortRef(abortOnChangeRef)
+
+      const response = await getFormState({
+        collectionSlug: userSlug,
+        docPermissions,
+        docPreferences,
+        formState: prevFormState,
+        operation: 'create',
+        schemaPath: userSlug,
+        signal: controller.signal,
+        skipValidation: !submitted,
+      })
+
+      abortOnChangeRef.current = null
+
+      if (response && response.state) {
+        return response.state
+      }
+    },
+    [userSlug, getFormState, docPermissions, docPreferences],
   )
 
-  // In create-first-user we should always allow all fields
-  const docPermissionsForForm: SanitizedDocumentPermissions = {
-    create: true,
-    delete: true,
-    fields: baseFields,
-    read: true,
-    readVersions: true,
-    update: true,
+  const handleFirstRegister = (data: UserWithToken) => {
+    setUser(data)
   }
 
-  // Build initial form state from data
-  const { state: formState } = await buildFormState({
-    collectionSlug: collectionConfig.slug,
-    data,
-    docPermissions: docPermissionsForForm,
-    docPreferences,
-    locale: locale?.code,
-    operation: 'create',
-    renderAllFields: true,
-    req,
-    schemaPath: collectionConfig.slug,
-    skipClientConfigAuth: true,
-    skipValidation: true,
-  })
+  useEffect(() => {
+    const abortOnChange = abortOnChangeRef.current
+
+    return () => {
+      abortAndIgnore(abortOnChange)
+    }
+  }, [])
 
   return (
     <div className="create-first-user">
-      <h1>{req.t('general:welcome')}</h1>
-      <p>{req.t('authentication:beginCreateFirstUser')}</p>
-      <CreateFirstUserClient
-        docPermissions={docPermissionsForForm}
-        docPreferences={docPreferences}
-        initialState={formState}
-        loginWithUsername={loginWithUsername}
-        userSlug={userSlug}
-      />
+      <h1>{t('general:welcome')}</h1>
+      <p>{t('authentication:beginCreateFirstUser')}</p>
+
+      <Form
+        action={formatApiURL({
+          apiRoute,
+          path: `/${userSlug}/first-register`,
+          serverURL,
+        })}
+        initialState={{
+          ...initialState,
+          'confirm-password': {
+            ...initialState['confirm-password'],
+            valid: initialState['confirm-password']['valid'] || false,
+            value: initialState['confirm-password']['value'] || '',
+          },
+        }}
+        method="POST"
+        onChange={[onChange]}
+        onSuccess={handleFirstRegister}
+        redirect={admin}
+        validationOperation="create"
+      >
+        <EmailAndUsernameFields
+          className="emailAndUsername"
+          loginWithUsername={loginWithUsername}
+          operation="create"
+          readOnly={false}
+          t={t}
+        />
+        <PasswordField
+          autoComplete="off"
+          field={{
+            name: 'password',
+            label: t('authentication:newPassword'),
+            required: true,
+          }}
+          path="password"
+        />
+        <ConfirmPasswordField />
+        <RenderFields
+          fields={collectionConfig.fields}
+          forceRender
+          parentIndexPath=""
+          parentPath=""
+          parentSchemaPath={userSlug}
+          permissions={true}
+          readOnly={false}
+        />
+        <FormSubmit size="large">{t('general:create')}</FormSubmit>
+      </Form>
     </div>
   )
 }

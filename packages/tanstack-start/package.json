@@ -131,7 +131,7 @@
     "@babel/preset-typescript": "7.27.1",
     "@next/eslint-plugin-next": "15.4.7",
     "@payloadcms/eslint-config": "workspace:*",
-    "@tanstack/react-router-devtools": "1.141.8",
+    "@tanstack/react-router-devtools": "^1.147.0",
     "@types/busboy": "1.5.4",
     "@types/react": "19.2.1",
     "@types/react-dom": "19.2.1",
@@ -144,7 +144,7 @@
     "swc-plugin-transform-remove-imports": "8.3.0"
   },
   "peerDependencies": {
-    "@tanstack/react-start": "1.141.7",
+    "@tanstack/react-start": "^1.141.7",
     "graphql": "^16.8.1",
     "next": "^15.4.10",
     "payload": "workspace:*"

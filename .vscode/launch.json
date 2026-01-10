@@ -10,7 +10,7 @@
       "cwd": "${workspaceFolder}"
     },
     {
-      "command": "pnpm tsx --no-deprecation test/dev.ts fields --tanstack",
+      "command": "pnpm tsx --no-deprecation test/dev.ts versions --tanstack",
       "cwd": "${workspaceFolder}",
       "name": "Run Dev TanStack Start",
       "request": "launch",

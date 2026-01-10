@@ -73,7 +73,6 @@
     "clean:build:allowtgz": "node ./scripts/delete-recursively.js 'media/' '**/dist/' '**/.cache/' '**/.next/' '**/.turbo/' '**/tsconfig.tsbuildinfo' '**/meta_*.json'",
     "clean:cache": "node ./scripts/delete-recursively.js node_modules/.cache! packages/payload/node_modules/.cache! .next/*",
     "dev": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=16384\" tsx ./test/dev.ts",
-    "dev:tanstack": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=16384\" tsx ./test/dev.ts --tanstack",
     "dev:generate-db-schema": "pnpm runts ./test/generateDatabaseSchema.ts",
     "dev:generate-graphql-schema": "pnpm runts ./test/generateGraphQLSchema.ts",
     "dev:generate-importmap": "pnpm runts ./test/generateImportMap.ts",
@@ -82,6 +81,7 @@
     "dev:postgres": "cross-env PAYLOAD_DATABASE=postgres pnpm runts ./test/dev.ts",
     "dev:prod": "cross-env NODE_OPTIONS=--no-deprecation tsx ./test/dev.ts --prod",
     "dev:prod:memorydb": "cross-env NODE_OPTIONS=--no-deprecation tsx ./test/dev.ts --prod --start-memory-db",
+    "dev:tanstack": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=16384\" tsx ./test/dev.ts --tanstack",
     "dev:vercel-postgres": "cross-env PAYLOAD_DATABASE=vercel-postgres pnpm runts ./test/dev.ts",
     "devsafe": "node ./scripts/delete-recursively.js '**/.next' && pnpm dev",
     "docker:restart": "pnpm docker:stop --remove-orphans && pnpm docker:start",
@@ -138,6 +138,9 @@
     "tsconfig.base.json": "node scripts/reset-tsconfig.js",
     "README.md": "sh -c 'cp ./README.md ./packages/payload/README.md'"
   },
+  "dependencies": {
+    "seroval": "1.4.1"
+  },
   "devDependencies": {
     "@axe-core/playwright": "4.11.0",
     "@jest/globals": "29.7.0",
@@ -154,9 +157,9 @@
     "@swc/cli": "0.7.9",
     "@swc/core": "1.15.3",
     "@swc/jest": "0.2.39",
-    "@tanstack/react-router": "1.141.6",
-    "@tanstack/react-router-devtools": "1.141.8",
-    "@tanstack/react-start": "1.141.7",
+    "@tanstack/react-router": "^1.147.0",
+    "@tanstack/react-router-devtools": "^1.147.0",
+    "@tanstack/react-start": "^1.147.0",
     "@types/fs-extra": "^11.0.2",
     "@types/jest": "29.5.12",
     "@types/minimist": "1.2.5",
@@ -225,8 +228,5 @@
       "react-dom": "$react-dom",
       "typescript": "$typescript"
     }
-  },
-  "dependencies": {
-    "seroval": "1.4.1"
   }
 }

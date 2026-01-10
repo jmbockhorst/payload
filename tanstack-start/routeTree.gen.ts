@@ -107,8 +107,7 @@ const PayloadRouteChildren: PayloadRouteChildren = {
   PayloadApiSplatRoute: PayloadApiSplatRoute,
 }
 
-const PayloadRouteWithChildren =
-  PayloadRoute._addFileChildren(PayloadRouteChildren)
+const PayloadRouteWithChildren = PayloadRoute._addFileChildren(PayloadRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -119,10 +118,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.tsx'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

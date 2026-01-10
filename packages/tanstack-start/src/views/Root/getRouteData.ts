@@ -20,7 +20,7 @@ import { AccountView } from '../Account/index.js'
 import { BrowseByFolder } from '../BrowseByFolder/index.js'
 import { CollectionFolderView } from '../CollectionFolders/index.js'
 import { TrashView } from '../CollectionTrash/index.js'
-import { CreateFirstUserView } from '../CreateFirstUser/index.js'
+import { CreateFirstUserViewLoader } from '../CreateFirstUser/index.server.js'
 import { DashboardView } from '../Dashboard/index.js'
 import { DashboardViewLoader } from '../Dashboard/index.server.js'
 import { DocumentView } from '../Document/index.js'
@@ -77,15 +77,19 @@ export type ViewFromConfig<T = unknown> = {
   viewKey: ViewKey
 }
 
-const oneSegmentViews: OneSegmentViews = {
+const oneSegmentViews = {
   account: AccountView,
   browseByFolder: BrowseByFolder,
-  createFirstUser: CreateFirstUserView,
+  // createFirstUser: CreateFirstUserView,
   forgot: ForgotPasswordView,
   inactivity: LogoutInactivity,
   login: LoginView,
   logout: LogoutView,
   unauthorized: UnauthorizedView,
+}
+
+const oneSegmentLoaders = {
+  createFirstUser: CreateFirstUserViewLoader,
 }
 
 type GetRouteDataResult = {
@@ -211,7 +215,7 @@ export const getRouteData = ({
 
         // If this custom view is overriding a built-in view (viewKey matches a built-in),
         // use the built-in's template settings and viewType
-        if (viewKey && oneSegmentViews[viewKey]) {
+        if (viewKey && oneSegmentLoaders[viewKey]) {
           viewType = viewKey as ViewTypes
           templateClassName = baseClasses[viewKey] || viewKey
           templateType = 'minimal'
@@ -225,7 +229,7 @@ export const getRouteData = ({
             viewType = 'folders'
           }
         }
-      } else if (oneSegmentViews[viewKey]) {
+      } else if (oneSegmentLoaders[viewKey]) {
         // --> /account
         // --> /create-first-user
         // --> /browse-by-folder
@@ -236,7 +240,8 @@ export const getRouteData = ({
         // --> /unauthorized
 
         ViewToRender = {
-          Component: oneSegmentViews[viewKey],
+          // Component: oneSegmentViews[viewKey],
+          loader: oneSegmentLoaders[viewKey],
           viewKey,
         }
 

@@ -24,6 +24,7 @@ import type { RootPageLoaderData } from './index.server.js'
 
 import { DefaultTemplate } from '../../templates/Default/index.js'
 import { MinimalTemplate } from '../../templates/Minimal/index.js'
+import { CreateFirstUserView } from '../CreateFirstUser/index.js'
 import { DashboardView } from '../Dashboard/index.js'
 import { DocumentView } from '../Document/index.js'
 import { ListView } from '../List/index.js'
@@ -58,6 +59,7 @@ export const RootPage = ({
 }) => {
   const views = {
     collectionList: ListView,
+    createFirstUser: CreateFirstUserView,
     dashboard: DashboardView,
     document: DocumentView,
   }
